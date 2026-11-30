@@ -290,3 +290,15 @@ reading_progress: false
 
 # Open images in the text in a full-window view on click; images inside links and with class no-zoom are skipped.
 image_zoom: true
+
+# ---------------------------------------------------------------
+# Site files added to every page, paths relative to the site root
+# ---------------------------------------------------------------
+
+custom:
+  # HTML file inserted at the end of <head>, e.g. source/_data/head.html.
+  head:
+  # HTML file inserted before </body>, e.g. source/_data/body-end.html.
+  body_end:
+  # Stylus or CSS file appended to the theme stylesheet, e.g. source/_data/sphene.styl.
+  style:

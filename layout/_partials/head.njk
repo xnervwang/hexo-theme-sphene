@@ -65,3 +65,7 @@
 {%- if analytics %}
 {{ analytics }}
 {%- endif %}
+{%- set custom_head = sphene_custom('head') %}
+{%- if custom_head %}
+{{ custom_head }}
+{%- endif %}

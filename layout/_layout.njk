@@ -17,5 +17,9 @@
 {% if theme.search and theme.search.enable %}{% include '_partials/search.njk' %}{% endif %}
 <script type="application/json" id="sphene-config">{{ sphene_client_config() }}</script>
 <script src="{{ url_for('js/sphene.js') }}" defer></script>
+{%- set custom_body = sphene_custom('body_end') %}
+{%- if custom_body %}
+{{ custom_body }}
+{%- endif %}
 </body>
 </html>

@@ -3,6 +3,7 @@
 
 const { htmlToText } = require('../lib/text');
 const { isBlank, pick, positiveNumber, cssValue, cssLength } = require('../lib/config');
+const custom = require('../lib/custom');
 
 const ABSOLUTE_URL = /^(?:[a-z][a-z0-9+.-]*:)?\/\//i;
 const BREAK = /<br\s*\/?>/gi;
@@ -125,6 +126,8 @@ hexo.extend.helper.register('sphene_style_overrides', function() {
   const css = declarations.filter(([, value]) => value).map(([name, value]) => name + ': ' + value).join('; ');
   return css ? ':root { ' + css + ' }' : '';
 });
+
+hexo.extend.helper.register('sphene_custom', key => custom.state[key] || '');
 
 hexo.extend.helper.register('sphene_year', () => new Date().getFullYear());
 

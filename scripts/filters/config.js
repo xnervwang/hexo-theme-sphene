@@ -2,6 +2,7 @@
 'use strict';
 
 const { applyReplacedPaths, isBlank, BAIDU_ID, GA4_ID } = require('../lib/config');
+const custom = require('../lib/custom');
 
 // Runs before every generation, after Hexo has merged _config.sphene.yml into
 // hexo.theme.config. hexo-generator-index reads index_generator.per_page only
@@ -30,4 +31,6 @@ hexo.extend.filter.register('before_generate', () => {
   if (giscus.enable && ['repo', 'repo_id', 'category_id'].some(key => isBlank(giscus[key]))) {
     hexo.log.warn('Sphene: comments.giscus needs repo, repo_id and category_id; comments are left out.');
   }
+
+  custom.load(hexo);
 });

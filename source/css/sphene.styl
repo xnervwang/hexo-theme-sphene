@@ -8,3 +8,8 @@
 @import "_pages"
 @import "_search"
 @import "_widgets"
+
+// A site file named by custom.style, defined by scripts/filters/stylus.js.
+$sphene-custom = lookup('$sphene-custom-style')
+if $sphene-custom
+  @import $sphene-custom
