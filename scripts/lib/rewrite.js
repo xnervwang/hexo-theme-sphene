@@ -8,6 +8,8 @@
 // in the page language) or class ignore-opencc, in URLs, and in TeX when
 // MathJax runs on the page.
 
+const { decodeEntities } = require('./text');
+
 const OPEN_TAG = /<(\/?)([A-Za-z][A-Za-z0-9:-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/y;
 const ATTR = /([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
 
@@ -116,11 +118,14 @@ function rewrite(html, options) {
     return result;
   }
 
+  // Renderers write the text with character references (marked turns "/"
+  // into &#x2F;), so it is compared once they are decoded.
   function linkText(chunk) {
     const own = chunk.trim();
     if (!relabel || !own) return null;
-    if (own === relabel.from) return chunk.replace(own, relabel.to);
-    if (own === decoded(relabel.from)) return chunk.replace(own, decoded(relabel.to));
+    const plain = decodeEntities(own);
+    if (plain === decodeEntities(relabel.from)) return chunk.replace(own, relabel.to);
+    if (plain === decoded(relabel.from)) return chunk.replace(own, decoded(relabel.to));
     return null;
   }
 
