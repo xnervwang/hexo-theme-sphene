@@ -91,7 +91,8 @@ test('a link whose text is its own address shows the address in the page languag
 
 test('images of a post shown in another language still point at its asset folder', () => {
   for (const address of ['long-guide/', 'en/long-guide/', 'zh-tw/long-guide/']) {
-    assert.deepEqual(tags(page('default', address), 'img').map(img => img.src), ['/long-guide/gradient.png'], address);
+    const sources = tags(page('default', address), 'img').map(img => new URL(img.src, 'http://site/' + address).pathname);
+    assert.deepEqual(sources, ['/long-guide/gradient.png'], address);
   }
 });
 

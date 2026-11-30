@@ -38,7 +38,8 @@ function build(name) {
   fs.rmSync(paths.out(name), { recursive: true, force: true });
   fs.rmSync(paths.result(name), { force: true });
   const started = Date.now();
-  const run = spawnSync(process.execPath, [path.join(__dirname, 'hexo-generate.js'), config, paths.result(name)], {
+  const args = [path.join(__dirname, 'hexo-generate.js'), config, paths.result(name), variants[name].renderer || ''];
+  const run = spawnSync(process.execPath, args, {
     cwd: paths.TEST,
     encoding: 'utf8',
     env: Object.assign({}, process.env, { NO_COLOR: '1', FORCE_COLOR: '0' }),

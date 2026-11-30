@@ -22,6 +22,8 @@ description: 一篇用来检查长文排版的占位文章，包含多级小标�
 
 行内代码 `软件包` 在繁体页面上不应该被转换。链接可以指向{% post_link short-notes 另一篇短文 %}，也可以直接写出地址：<a href="{% post_path short-notes %}">{% post_path short-notes %}</a>。用相对地址写的标签页链接：[排版](../tags/排版/)。
 
+这一句后面有一个脚注[^note]。化学式写作 H~2~O，平方写作 x^2^，HTML 是一种标记语言。
+
 ### 1.2 列表
 
 - 第一项：一段较短的文字。
@@ -88,3 +90,7 @@ second line
 ### 5.1 附记
 
 附记的文字。占位，占位，再占位。
+
+[^note]: 脚注的内容，提到软件和内存，以及 HTML 这个词。
+
+*[HTML]: Hyper Text Markup Language

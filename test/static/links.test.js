@@ -53,12 +53,15 @@ for (const variant of Object.keys(variants)) {
   });
 }
 
-test('every entry of a table of contents points at a heading on its page', () => {
-  for (const address of ['long-guide', 'en/long-guide', 'zh-tw/long-guide', 'short-notes']) {
-    const html = fs.readFileSync(path.join(paths.out('default'), address, 'index.html'), 'utf8');
-    const ids = new Set(tags(html, '[a-z0-9]+').map(t => t.id).filter(Boolean));
-    const links = tags(html, 'a').filter(a => /\btoc-link\b/.test(a.class || '')).map(a => decodeURIComponent(a.href.slice(1)));
-    assert.ok(links.length >= 3, address + ' toc entries ' + links.length);
-    for (const id of links) assert.ok(ids.has(id), `${address}: #${id}`);
-  }
-});
+// Table of contents entries, heading anchors and footnote links.
+for (const variant of ['default', 'marked']) {
+  test(`every link to a place on its own page points at an element there (${variant})`, () => {
+    for (const address of ['long-guide', 'en/long-guide', 'zh-tw/long-guide', 'short-notes']) {
+      const html = fs.readFileSync(path.join(paths.out(variant), address, 'index.html'), 'utf8');
+      const ids = new Set(tags(html, '[a-z0-9]+').map(t => t.id).filter(Boolean));
+      const anchors = tags(html, 'a').filter(a => a.href && a.href.startsWith('#') && a.href.length > 1);
+      assert.ok(anchors.filter(a => /\btoc-link\b/.test(a.class || '')).length >= 3, address + ' toc entries');
+      for (const a of anchors) assert.ok(ids.has(decodeURIComponent(a.href.slice(1))), `${address}: ${a.href}`);
+    }
+  });
+}

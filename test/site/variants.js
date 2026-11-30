@@ -2,9 +2,11 @@
 
 // Each variant builds the test site once with these theme options merged
 // over theme.yml (objects key by key, arrays and scalars replaced) and, for
-// `site`, these site options merged over _config.yml. Every variant except
-// default is built under /v/<name>/, so the browser tests can serve all of
-// them from one server and the link checks cover a site below the root.
+// `site`, these site options merged over _config.yml. `renderer: 'marked'`
+// renders Markdown with hexo-renderer-marked instead of
+// hexo-renderer-markdown-it. Every variant except default is built under
+// /v/<name>/, so the browser tests can serve all of them from one server and
+// the link checks cover a site below the root.
 //
 // `warnings` lists patterns that the build of the variant must log; any
 // other warning fails the build tests.
@@ -24,6 +26,7 @@ const INVALID_WARNINGS = [
 
 module.exports = {
   default: {},
+  marked: { renderer: 'marked' },
   'toc-right': { theme: { post: { toc: { position: 'right' } } } },
   'toc-left-column': { theme: { post: { toc: { position: 'left' }, meta: { layout: 'column' } } } },
   'meta-column': { theme: { post: { meta: { layout: 'column' } } } },
