@@ -1,0 +1,7 @@
+{% extends '_layout.njk' %}
+
+{% block title %}{{ __('title.not_found') }} | {{ config.title | e }}{% endblock %}
+
+{% block content %}
+{% include '_partials/not-found.njk' %}
+{% endblock %}

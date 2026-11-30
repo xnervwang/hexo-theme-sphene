@@ -1,0 +1,7 @@
+{% extends '_layout.njk' %}
+
+{% block title %}{{ (page.title or __('title.tags')) | e }} | {{ config.title | e }}{% endblock %}
+
+{% block content %}
+{% include '_partials/tags.njk' %}
+{% endblock %}

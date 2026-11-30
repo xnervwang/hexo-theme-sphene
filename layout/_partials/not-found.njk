@@ -1,0 +1,11 @@
+<section class="not-found">
+  <p class="not-found-code" aria-hidden="true">404</p>
+  <div class="not-found-text">
+    <h1 class="not-found-title">{{ __('title.not_found') }}</h1>
+    <p class="not-found-message">{{ __('not_found.message') }}</p>
+    <p><a class="not-found-home" href="{{ url_for('/') }}">{{ __('not_found.home') }}</a></p>
+    {%- if page.content and page.content.trim() %}
+    <div class="not-found-body prose">{{ page.content }}</div>
+    {%- endif %}
+  </div>
+</section>

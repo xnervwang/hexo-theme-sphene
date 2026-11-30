@@ -1,5 +1,7 @@
 menu:
   home: 文章
+  categories: 分类
+  tags: 标签
   archives: 归档
   about: 关于
 
@@ -7,13 +9,29 @@ title:
   archive: 归档
   category: 分类
   tag: 标签
+  categories: 全部分类
+  tags: 全部标签
   page: 第 %d 页
+  not_found: 页面不存在
 
 date:
   long: YYYY 年 M 月 D 日
   short: MM · DD
   year: YYYY 年
   month: YYYY 年 M 月
+
+post:
+  number: NO. %s
+  date: DATE
+  updated: UPDATED
+  tags: TAGS
+  reading: READING
+  minutes: 约 %d 分钟
+  cjk: "%s 字"
+  words: "%s 词"
+  toc: 目录
+  older: 上一篇
+  newer: 下一篇
 
 list:
   count:
@@ -24,6 +42,10 @@ list:
 pagination:
   newer: ← 较新
   older: 较旧 →
+
+not_found:
+  message: 你要找的页面不存在，可能已被移动或删除。
+  home: 回到首页
 
 footer:
   powered: 由 %s 驱动

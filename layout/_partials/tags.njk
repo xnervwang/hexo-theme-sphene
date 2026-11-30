@@ -1,0 +1,10 @@
+{%- set all_tags = sphene_tags() %}
+<header class="list-head">
+  <h1 class="list-title">{{ (page.title or __('title.tags')) | e }}</h1>
+  <p class="list-count">{{ all_tags.length }}</p>
+</header>
+<ul class="tag-cloud">
+  {%- for tag in all_tags %}
+  <li><a href="{{ url_for(tag.path) }}">{{ tag.name | e }}<span class="tag-count">{{ tag.length }}</span></a></li>
+  {%- endfor %}
+</ul>

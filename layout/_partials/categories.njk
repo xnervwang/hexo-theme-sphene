@@ -1,0 +1,13 @@
+{%- set rows = sphene_category_rows() %}
+<header class="list-head">
+  <h1 class="list-title">{{ (page.title or __('title.categories')) | e }}</h1>
+  <p class="list-count">{{ _p('list.count', site.posts.length) }}</p>
+</header>
+<ul class="category-list">
+  {%- for row in rows %}
+  <li class="category-row depth-{{ row.depth }}">
+    <a class="category-name" href="{{ url_for(row.path) }}">{{ row.name | e }}</a>
+    <span class="category-count">{{ row.count }}</span>
+  </li>
+  {%- endfor %}
+</ul>

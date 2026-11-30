@@ -36,6 +36,18 @@ google_site_verification:
 # Baidu Tongji site ID; empty omits the tracking code.
 baidu_analytics:
 
+toc:
+  # Show the table of contents on posts; front-matter `toc: false` turns it off per post.
+  enable: true
+  # Deepest heading level listed.
+  max_depth: 3
+
+reading:
+  # Chinese, Japanese and Korean characters read per minute.
+  cjk_per_minute: 300
+  # Words in other scripts read per minute.
+  words_per_minute: 200
+
 footer:
   # First year shown in the copyright line; empty shows only the current year.
   since:

@@ -1,0 +1,150 @@
+.prose
+  font-size: 18px
+  line-height: 2
+  overflow-wrap: break-word
+  +narrow-down()
+    font-size: 17px
+    line-height: 1.9
+
+  p
+    margin: 0 0 1.3em
+    text-align: justify
+
+  a
+    color: var(--ink)
+    border-bottom: 1px solid var(--accent)
+    &:hover
+      color: var(--accent)
+
+  h1, h2, h3, h4, h5, h6
+    position: relative
+    margin: 2em 0 .7em
+    line-height: 1.45
+    scroll-margin-top: 24px
+
+  h1
+    font-size: 30px
+    font-weight: 900
+
+  h2
+    font-size: 26px
+    font-weight: 900
+    +narrow-down()
+      font-size: 23px
+
+  h3
+    font-size: 21px
+    font-weight: 600
+
+  h4
+    font-size: 18px
+    font-weight: 600
+
+  h5, h6
+    font-size: 16px
+    font-weight: 600
+    color: var(--ink-soft)
+
+  > :first-child
+    margin-top: 0
+
+  // markdown-it-anchor and hexo-renderer-marked both put an anchor inside
+  // each heading; it is shown as a section sign in the left margin on hover.
+  .header-anchor, .headerlink
+    position: absolute
+    left: -1.1em
+    width: 1em
+    border: 0
+    color: var(--rule)
+    opacity: 0
+    transition: opacity .15s
+    &::before
+      content: "§"
+      font-weight: 400
+  h1:hover, h2:hover, h3:hover, h4:hover, h5:hover, h6:hover
+    .header-anchor, .headerlink
+      opacity: 1
+  .header-anchor:focus-visible, .headerlink:focus-visible
+    opacity: 1
+
+  ul, ol
+    margin: 0 0 1.3em
+    padding-left: 1.6em
+  li
+    margin: .2em 0
+  li > ul, li > ol
+    margin: .2em 0
+  li > p
+    margin: .4em 0
+  li::marker
+    color: var(--accent)
+
+  blockquote
+    margin: 0 0 1.3em
+    padding: .1em 0 .1em 1.2em
+    border-left: 2px solid var(--accent)
+    color: var(--ink-soft)
+    font-size: .94em
+    p:last-child, ul:last-child, ol:last-child
+      margin-bottom: 0
+
+  hr
+    margin: 2.4em 0
+    border: 0
+    border-top: 1px solid var(--rule)
+
+  img
+    display: block
+    max-width: 100%
+    margin: 12px 0
+    padding: 8px
+    border: 1px solid var(--rule)
+    background: #fff
+
+  table
+    display: block
+    max-width: 100%
+    overflow-x: auto
+    margin: 0 0 1.5em
+    border-collapse: collapse
+    font-size: 15px
+    line-height: 1.7
+
+  th, td
+    padding: 8px 12px
+    border-bottom: 1px solid var(--rule)
+    text-align: left
+    vertical-align: top
+
+  thead th
+    border-bottom-color: var(--ink)
+    font-family: var(--font-sans)
+    font-size: 12.5px
+    font-weight: 600
+    letter-spacing: .06em
+
+  code, kbd, samp
+    font-family: var(--font-mono)
+    font-size: .86em
+
+  :not(pre) > code
+    padding: .12em .38em
+    border-radius: 3px
+    background: var(--paper-deep)
+    overflow-wrap: anywhere
+
+  mark
+    background: rgba(192, 38, 28, .12)
+    color: inherit
+
+  sup, sub
+    line-height: 0
+
+  .footnotes
+    margin-top: 3em
+    font-size: 15px
+    line-height: 1.8
+    color: var(--ink-soft)
+
+  .footnotes-sep
+    margin: 3em 0 1em

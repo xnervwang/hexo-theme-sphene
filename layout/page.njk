@@ -1,0 +1,30 @@
+{% extends '_layout.njk' %}
+
+{% block title %}
+{%- if sphene_is_404() -%}
+{{ __('title.not_found') }} | {{ config.title | e }}
+{%- elif page.type == 'tags' and not page.title -%}
+{{ __('title.tags') }} | {{ config.title | e }}
+{%- elif page.type == 'categories' and not page.title -%}
+{{ __('title.categories') }} | {{ config.title | e }}
+{%- else -%}
+{{ (page.title or config.title) | e }}{% if page.title %} | {{ config.title | e }}{% endif %}
+{%- endif -%}
+{% endblock %}
+
+{% block content %}
+{%- if page.type == 'tags' %}
+{% include '_partials/tags.njk' %}
+{%- elif page.type == 'categories' %}
+{% include '_partials/categories.njk' %}
+{%- elif sphene_is_404() %}
+{% include '_partials/not-found.njk' %}
+{%- else %}
+<article class="page">
+  {%- if page.title %}
+  <h1 class="page-title">{{ page.title | e }}</h1>
+  {%- endif %}
+  <div class="page-body prose">{{ page.content }}</div>
+</article>
+{%- endif %}
+{% endblock %}

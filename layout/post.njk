@@ -1,0 +1,73 @@
+{% extends '_layout.njk' %}
+
+{% block title %}{{ (page.title or config.title) | e }}{% if page.title %} | {{ config.title | e }}{% endif %}{% endblock %}
+
+{% block content %}
+{%- set category = sphene_leaf_category(page) %}
+{%- set reading = sphene_reading(page) %}
+{%- set toc_html = sphene_toc(page) %}
+{%- set tags = page.tags.toArray() if page.tags else [] %}
+<article class="post{% if toc_html %} has-toc{% endif %}">
+  <p class="post-kicker">
+    {%- if category %}<a href="{{ url_for(category.path) }}">{{ category.name | e }}</a><span class="sep" aria-hidden="true">·</span>{% endif -%}
+    {{ __('post.number', sphene_post_no(page)) }}
+  </p>
+  <h1 class="post-title">{{ page.title | e }}</h1>
+  <aside class="post-meta">
+    <dl>
+      <div class="meta-item">
+        <dt>{{ __('post.date') }}</dt>
+        <dd><time datetime="{{ date_xml(page.date) }}">{{ date(page.date, __('date.long')) }}</time></dd>
+      </div>
+      {%- if tags.length %}
+      <div class="meta-item">
+        <dt>{{ __('post.tags') }}</dt>
+        <dd><ul class="meta-tags">
+          {%- for tag in tags %}
+          <li><a href="{{ url_for(tag.path) }}">{{ tag.name | e }}</a></li>
+          {%- endfor %}
+        </ul></dd>
+      </div>
+      {%- endif %}
+      <div class="meta-item">
+        <dt>{{ __('post.reading') }}</dt>
+        <dd>{{ __('post.minutes', reading.minutes) }}
+          <span class="meta-count">
+            {%- if reading.cjk %}{{ __('post.cjk', reading.cjk_text) }}{% endif -%}
+            {%- if reading.cjk and reading.words %}<span class="sep" aria-hidden="true">·</span>{% endif -%}
+            {%- if reading.words %}{{ __('post.words', reading.words_text) }}{% endif -%}
+          </span>
+        </dd>
+      </div>
+    </dl>
+  </aside>
+  {%- if toc_html %}
+  <details class="toc-fold">
+    <summary>{{ __('post.toc') }}</summary>
+    <nav class="toc-nav">{{ toc_html }}</nav>
+  </details>
+  {%- endif %}
+  <div class="post-body prose">{{ page.content }}</div>
+  {%- if toc_html %}
+  <aside class="post-side">
+    <nav class="toc-nav toc-side" aria-label="{{ __('post.toc') }}">{{ toc_html }}</nav>
+  </aside>
+  {%- endif %}
+  {%- if page.next or page.prev %}
+  <nav class="post-nav">
+    {%- if page.next %}
+    <a class="post-nav-older" href="{{ url_for(page.next.path) }}" rel="prev">
+      <span class="post-nav-label">{{ __('post.older') }}<span class="sep" aria-hidden="true">·</span>{{ __('post.number', sphene_post_no(page.next)) }}</span>
+      <span class="post-nav-title">{{ (page.next.title or page.next.slug) | e }}</span>
+    </a>
+    {%- endif %}
+    {%- if page.prev %}
+    <a class="post-nav-newer" href="{{ url_for(page.prev.path) }}" rel="next">
+      <span class="post-nav-label">{{ __('post.newer') }}<span class="sep" aria-hidden="true">·</span>{{ __('post.number', sphene_post_no(page.prev)) }}</span>
+      <span class="post-nav-title">{{ (page.prev.title or page.prev.slug) | e }}</span>
+    </a>
+    {%- endif %}
+  </nav>
+  {%- endif %}
+</article>
+{% endblock %}

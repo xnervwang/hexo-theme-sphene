@@ -1,0 +1,230 @@
+.post, .page
+  display: grid
+  grid-template-columns: repeat(12, minmax(0, 1fr))
+  column-gap: 24px
+  padding: 40px 0 0
+  +wide-down()
+    display: block
+
+.post-kicker
+  grid-column: 1 / -1
+  margin: 0
+  font-family: var(--font-sans)
+  font-size: 12px
+  font-weight: 600
+  letter-spacing: .2em
+  text-transform: uppercase
+  color: var(--accent)
+
+.post-title, .page-title
+  grid-column: 1 / 11
+  margin: 10px 0 36px
+  font-size: 64px
+  font-weight: 900
+  line-height: 1.18
+  letter-spacing: .01em
+  overflow-wrap: break-word
+  +wide-down()
+    margin: 10px 0 26px
+    font-size: 46px
+  +narrow-down()
+    margin: 8px 0 20px
+    font-size: 30px
+    line-height: 1.3
+
+.page-title
+  margin-top: 0
+
+.post-meta
+  grid-column: 1 / 3
+  grid-row: 3
+  align-self: start
+  padding-top: 12px
+  border-top: 4px solid var(--ink)
+  font-family: var(--font-sans)
+  font-size: 12.5px
+  line-height: 2
+  color: var(--ink-soft)
+  dl
+    margin: 0
+  dt
+    margin-top: 12px
+    font-size: 10.5px
+    font-weight: 600
+    letter-spacing: .18em
+    color: var(--muted)
+  .meta-item:first-child dt
+    margin-top: 0
+  dd
+    margin: 0
+  +wide-down()
+    margin-bottom: 22px
+    padding-top: 10px
+    dl
+      display: flex
+      flex-wrap: wrap
+      gap: 6px 36px
+    dt
+      margin-top: 0
+
+.meta-tags
+  margin: 0
+  padding: 0
+  list-style: none
+  +wide-down()
+    display: flex
+    flex-wrap: wrap
+    gap: 0 14px
+
+.meta-count
+  display: block
+  color: var(--muted)
+  .sep
+    margin: 0 .45em
+  +wide-down()
+    display: inline
+    margin-left: .8em
+
+.post-body
+  grid-column: 3 / 10
+  grid-row: 3
+  min-width: 0
+  padding-top: 12px
+  border-top: 1px solid var(--ink)
+
+.page-body
+  grid-column: 3 / 10
+  min-width: 0
+  padding-top: 12px
+  border-top: 1px solid var(--ink)
+
+// The drop cap only applies when the article opens with a paragraph, and that
+// paragraph contains the float so a one-line opening does not push into the next block.
+.post-body > p:first-child
+  display: flow-root
+
+.post-body > p:first-child::first-letter
+  float: left
+  margin: 6px 10px 0 0
+  font-size: 66px
+  font-weight: 900
+  line-height: 1
+  color: var(--accent)
+  +narrow-down()
+    margin: 4px 8px 0 0
+    font-size: 52px
+
+.post-side
+  grid-column: 10 / 13
+  grid-row: 3
+  padding-top: 12px
+  border-top: 1px solid var(--ink)
+  +wide-down()
+    display: none
+
+.toc-side
+  position: sticky
+  top: 24px
+  max-height: calc(100vh - 48px)
+  overflow-y: auto
+  overscroll-behavior: contain
+
+.toc-nav
+  font-family: var(--font-sans)
+  font-size: 13px
+  line-height: 1.75
+  color: var(--ink-soft)
+  .toc, .toc-child
+    margin: 0
+    padding: 0
+    list-style: none
+  > .toc
+    counter-reset: toc
+  > .toc > .toc-item
+    counter-increment: toc
+  .toc-link
+    display: flex
+    gap: 8px
+    padding: 3px 0
+  > .toc > .toc-item > .toc-link::before
+    content: counter(toc, lower-roman)
+    flex: none
+    width: 24px
+    font-family: var(--font-display)
+    font-size: 16px
+    line-height: 1.4
+    color: var(--accent)
+  .toc-child
+    padding-left: 32px
+    font-size: 12.5px
+  .toc-child .toc-link
+    color: var(--muted)
+  .toc-link.active, .toc-child .toc-link.active
+    color: var(--accent)
+
+.toc-fold
+  display: none
+  margin: 0 0 24px
+  padding: 0 16px
+  border: 1px solid var(--rule)
+  font-family: var(--font-sans)
+  summary
+    padding: 10px 0
+    cursor: pointer
+    font-size: 11px
+    font-weight: 600
+    letter-spacing: .18em
+    color: var(--muted)
+  &[open] summary
+    border-bottom: 1px solid var(--rule)
+  .toc-nav
+    padding: 8px 0 12px
+  +wide-down()
+    display: block
+
+.post-nav
+  grid-column: 3 / 10
+  grid-row: 4
+  display: grid
+  grid-template-columns: 1fr 1fr
+  gap: 24px
+  margin-top: 48px
+  padding-top: 16px
+  border-top: 1px solid var(--ink)
+  +narrow-down()
+    grid-template-columns: 1fr
+    gap: 18px
+  a
+    display: block
+  a:hover .post-nav-title
+    color: var(--accent)
+
+.post-nav-older
+  grid-column: 1
+
+.post-nav-newer
+  grid-column: 2
+  text-align: right
+  +narrow-down()
+    grid-column: 1
+    text-align: left
+
+.post-nav-label
+  display: block
+  font-family: var(--font-sans)
+  font-size: 10.5px
+  font-weight: 600
+  letter-spacing: .18em
+  text-transform: uppercase
+  color: var(--muted)
+  .sep
+    margin: 0 .5em
+
+.post-nav-title
+  display: block
+  margin-top: 6px
+  font-size: 17px
+  font-weight: 600
+  line-height: 1.5
+  color: var(--ink)
+  transition: color .15s

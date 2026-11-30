@@ -10,6 +10,10 @@ function toArray(list) {
   return typeof list[Symbol.iterator] === 'function' ? Array.from(list) : [];
 }
 
+function collator(ctx) {
+  return new Intl.Collator(ctx.page.lang || undefined, { numeric: true, sensitivity: 'base' });
+}
+
 // Numbers run from 01 for the oldest post across the whole site, so they do not
 // depend on pagination, grouping or which list a post appears in. The table is
 // rebuilt whenever Hexo hands out a new `site.posts` query, i.e. once per generation.
@@ -76,4 +80,47 @@ hexo.extend.helper.register('sphene_archive_label', function() {
   const { year, month } = this.page;
   if (!year) return '';
   return this.date(new Date(year, (month || 1) - 1, 1), this.__(month ? 'date.month' : 'date.year'));
+});
+
+hexo.extend.helper.register('sphene_tags', function() {
+  const compare = collator(this);
+  return toArray(this.site.tags).filter(tag => tag.length).sort((a, b) => compare.compare(a.name, b.name));
+});
+
+hexo.extend.helper.register('sphene_category_rows', function() {
+  const compare = collator(this);
+  const categories = toArray(this.site.categories).filter(c => c.length);
+  const children = new Map();
+  for (const category of categories) {
+    const parent = category.parent || '';
+    if (!children.has(parent)) children.set(parent, []);
+    children.get(parent).push(category);
+  }
+  const known = new Set(categories.map(c => c._id));
+  const rows = [];
+  const walk = (parent, depth) => {
+    const list = (children.get(parent) || []).sort((a, b) => compare.compare(a.name, b.name));
+    for (const category of list) {
+      rows.push({ name: category.name, path: category.path, count: category.length, depth });
+      walk(category._id, depth + 1);
+    }
+  };
+  walk('', 0);
+  for (const [parent] of children) {
+    if (parent && !known.has(parent)) walk(parent, 0);
+  }
+  return rows;
+});
+
+// Returns '' when the post has fewer than two headings, where a table of
+// contents would only repeat the single heading.
+hexo.extend.helper.register('sphene_toc', function(post) {
+  const options = this.theme.toc || {};
+  if (!options.enable || post.toc === false) return '';
+  const html = this.toc(post.content, {
+    class: 'toc',
+    list_number: false,
+    max_depth: options.max_depth || 3
+  });
+  return (html.match(/<li /g) || []).length >= 2 ? html : '';
 });
