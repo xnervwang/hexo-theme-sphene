@@ -1,0 +1,269 @@
+// Page of all tags. layout/_partials/tags.njk renders the list (or, for the
+// index style, the whole index); source/js/sphene-tags.js draws the other
+// styles in front of the list and hides it from view.
+
+.tags-view
+  position: relative
+
+// Until the script has drawn or given up, the list keeps its place but is not
+// shown. If the script never runs, the list appears after four seconds.
+.tags-view.is-loading
+  min-height: unquote('min(var(--tags-height), 110vw)')
+  > .tag-cloud
+    visibility: hidden
+    animation: tags-reveal 0s linear 4s forwards
+
+@keyframes tags-reveal
+  to
+    visibility: visible
+
+// Drawn: the list stays for screen readers, and shows again when a keyboard
+// user tabs into it.
+.tags-view.is-drawn > .tag-cloud:not(:focus-within)
+  position: absolute !important
+  width: 1px
+  height: 1px
+  margin: -1px
+  padding: 0
+  overflow: hidden
+  clip: rect(0 0 0 0)
+  white-space: nowrap
+  border: 0
+
+.tags-drawing
+  position: relative
+  margin-top: 24px
+  font-family: var(--font-serif)
+
+// Card with the posts of a tag, shown on hover or on a first tap.
+.tags-card
+  position: fixed
+  top: 0
+  left: 0
+  z-index: 70
+  max-width: unquote('min(340px, calc(100vw - 16px))')
+  padding: 10px 14px 12px
+  border: 1px solid var(--ink)
+  background: #fcfaf6
+  background: unquote('color-mix(in oklab, var(--paper) 35%, #fff)')
+  box-shadow: 4px 4px 0 rgba(31, 27, 24, .12)
+  box-shadow: 4px 4px 0 unquote('color-mix(in srgb, var(--ink) 12%, transparent)')
+  pointer-events: none
+  opacity: 0
+  visibility: hidden
+  transition: opacity .15s, visibility .15s
+  &.is-visible
+    opacity: 1
+    visibility: visible
+  p
+    margin: 0
+
+.tags-card-count
+  font-family: var(--font-sans)
+  font-size: 11px
+  font-weight: 600
+  letter-spacing: .12em
+  color: var(--accent)
+
+.tags-card-name
+  margin-top: 2px !important
+  font-size: 15px
+  font-weight: 600
+  line-height: 1.45
+
+.tags-card-posts
+  margin: 6px 0 0
+  padding: 0
+  list-style: none
+  font-size: 13px
+  line-height: 1.6
+  color: var(--ink-soft)
+  li
+    position: relative
+    padding-left: .9em
+    &::before
+      content: "·"
+      position: absolute
+      left: 0
+  .tags-card-more::before
+    content: none
+
+// Graph
+.tags-graph
+  display: block
+  width: 100%
+  height: auto
+  overflow: visible
+  user-select: none
+  -webkit-user-select: none
+
+.tags-graph-links line
+  stroke: #b9ad9a
+  stroke: unquote('color-mix(in oklab, var(--ink) 30%, var(--paper))')
+  transition: opacity .2s, stroke .2s
+  &.is-dim
+    opacity: .15
+  &.is-focus
+    stroke: var(--accent)
+
+.tags-graph-node
+  cursor: pointer
+  transition: opacity .2s
+  circle
+    fill: #fcfaf6
+    fill: unquote('color-mix(in oklab, var(--paper) 35%, #fff)')
+    stroke: var(--ink)
+    stroke-width: 1.2
+    transition: fill .2s, stroke .2s
+  // A halo in the page colour keeps labels readable where links cross them.
+  text
+    font-family: var(--font-serif)
+    font-size: var(--graph-font, 13px)
+    fill: var(--ink)
+    stroke: var(--paper)
+    stroke-width: 3px
+    stroke-linejoin: round
+    paint-order: stroke
+    pointer-events: none
+  &.is-major circle, &.is-focus circle, &:hover circle
+    fill: var(--accent)
+    stroke: var(--accent)
+  &.is-major text, &.is-focus text
+    font-weight: 600
+  &.is-dim
+    opacity: .15
+  &:focus
+    outline: none
+
+// Sphere
+.tags-sphere-stage
+  position: relative
+  overflow: hidden
+  touch-action: pan-y
+  user-select: none
+  -webkit-user-select: none
+
+.tags-sphere-tag
+  position: absolute
+  top: 50%
+  left: 50%
+  font-weight: 600
+  line-height: 1.2
+  white-space: nowrap
+  color: var(--ink)
+  will-change: transform, opacity
+  &.is-major
+    color: var(--accent)
+  &:hover
+    color: var(--accent)
+
+// Word cloud: wordcloud2.js positions each name as an absolute span.
+.tags-wordcloud-box
+  position: relative
+  overflow: hidden
+  span
+    color: var(--ink)
+    cursor: pointer
+    transition: color .2s
+    &.is-muted
+      color: var(--muted)
+    &.is-major
+      color: var(--accent)
+    &:hover
+      color: var(--accent)
+
+// Index
+.tag-index
+  columns: 3
+  column-gap: 56px
+  padding-top: 18px
+  // Lets the expanding list animate where details::details-content is supported.
+  interpolate-size: allow-keywords
+  +wide-down()
+    columns: 2
+    column-gap: 40px
+  +narrow-down()
+    columns: 1
+
+.tag-index-group
+  break-inside: avoid
+  padding-top: 14px
+
+.tag-index-key
+  margin: 0 0 4px
+  padding-bottom: 2px
+  border-bottom: 1px solid var(--rule)
+  font-family: var(--font-display)
+  font-size: 26px
+  font-weight: 600
+  line-height: 1.3
+  color: var(--accent)
+
+.tag-index-list
+  margin: 0
+  padding: 0
+  list-style: none
+
+.tag-index-entry
+  summary
+    display: flex
+    align-items: baseline
+    gap: 8px
+    padding: 3px 0
+    font-size: 15.5px
+    line-height: 1.55
+    cursor: pointer
+    list-style: none
+    &::-webkit-details-marker
+      display: none
+    &:hover .tag-index-name
+      color: var(--accent)
+  &[open] .tag-index-name
+    color: var(--accent)
+  &::details-content
+    block-size: 0
+    overflow: clip
+    transition: block-size .3s ease, content-visibility .3s allow-discrete
+  &[open]::details-content
+    block-size: auto
+
+.tag-index-name
+  min-width: 0
+  overflow-wrap: anywhere
+  transition: color .15s
+
+.tag-index-leader
+  flex: 1
+  min-width: 12px
+  border-bottom: 1px dotted var(--rule)
+  transform: translateY(-4px)
+
+.tag-index-count
+  font-family: var(--font-display)
+  font-size: 17px
+  font-weight: 500
+  font-variant-numeric: lining-nums
+  color: var(--muted)
+
+.tag-index-posts
+  margin: 2px 0 8px
+  padding: 2px 0 2px 14px
+  list-style: none
+  border-left: 2px solid var(--accent)
+  font-size: 13px
+  line-height: 1.75
+  color: var(--summary)
+  a:hover
+    color: var(--accent)
+
+@media print
+  .tags-drawing, .tags-card
+    display: none !important
+  .tags-view.is-drawn > .tag-cloud
+    position: static !important
+    width: auto
+    height: auto
+    margin: 0
+    overflow: visible
+    clip: auto
+    white-space: normal

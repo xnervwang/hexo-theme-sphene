@@ -1,8 +1,14 @@
 /* global hexo */
 'use strict';
 
-const { applyReplacedPaths, isBlank, BAIDU_ID, GA4_ID } = require('../lib/config');
+const { applyReplacedPaths, getPath, isBlank, BAIDU_ID, GA4_ID } = require('../lib/config');
 const custom = require('../lib/custom');
+const tagsPage = require('../lib/tags');
+
+// Options with a fixed set of values; any other value falls back to the first.
+const CHOICES = [
+  [['tags_page', 'style'], tagsPage.STYLES]
+];
 
 // Runs before every generation, after Hexo has merged _config.sphene.yml into
 // hexo.theme.config. hexo-generator-index reads index_generator.per_page only
@@ -30,6 +36,13 @@ hexo.extend.filter.register('before_generate', () => {
   const giscus = (theme.comments && theme.comments.giscus) || {};
   if (giscus.enable && ['repo', 'repo_id', 'category_id'].some(key => isBlank(giscus[key]))) {
     hexo.log.warn('Sphene: comments.giscus needs repo, repo_id and category_id; comments are left out.');
+  }
+
+  for (const [path, values] of CHOICES) {
+    const value = getPath(theme, path);
+    if (!isBlank(value) && !values.includes(value)) {
+      hexo.log.warn('Sphene: %s is "%s", not one of %s; %s is used.', path.join('.'), value, values.join(', '), values[0]);
+    }
   }
 
   custom.load(hexo);

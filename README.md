@@ -3,6 +3,7 @@
 A paper-toned, typography-first theme for [Hexo](https://hexo.io/).
 
 - Year-grouped, numbered post index on the home, archive, category and tag pages
+- Page of all tags drawn as a tag graph, a rotating sphere, a word cloud or a book index
 - Post pages with a metadata column, a drop cap and a table of contents that follows the reader
 - Local search, code copy buttons, MathJax on demand
 - Open Graph tags, site verification, Baidu Tongji, Google Analytics 4, Umami, Plausible and giscus, all off until configured
@@ -46,7 +47,7 @@ Put overrides in `_config.sphene.yml` at the site root; do not edit the theme's 
 How the two files combine:
 
 - Hexo merges the site file into the theme defaults key by key, so a site sets only the keys it changes.
-- Hexo merges lists by appending, which would keep every default item. Sphene therefore takes `menu`, `fonts.families` and `footer.social` from the site file whole whenever the site sets them.
+- Hexo merges lists by appending, which would keep every default item. Sphene therefore takes `menu`, `fonts.families`, `footer.social` and `tags_page.exclude` from the site file whole whenever the site sets them.
 - An empty value (`key:`) overrides the default with nothing, which turns that option off; to keep a default, leave the key out.
 - `theme_config` in the site's `_config.yml` works the same way and wins over `_config.sphene.yml`.
 
@@ -103,6 +104,24 @@ These apply to the home page and to the archive, category and tag pages.
 | `post_list.category`, `post_list.date` | `true`, `true` | A hidden column gives its space to the title or the category |
 | `numbering.enable` | `true` | Post numbers in lists, above post titles and in the previous and next links |
 | `numbering.from` | `oldest` | `oldest` or `newest` gets number 01 |
+
+### Page of all tags
+
+| Option | Default | Notes |
+|---|---|---|
+| `tags_page.style` | `graph` | `graph`, `sphere`, `wordcloud` or `index`, described below |
+| `tags_page.exclude` | empty | Tag names left off this page, e.g. `[Original, Draft]`; replaced whole by the site's list |
+| `tags_page.height` | `640` | Pixels; height of the graph, sphere and word cloud on wide screens, scaled to the width on narrow ones |
+| `tags_page.d3` | d3 7.9.0 on jsDelivr | Script the `graph` style draws with, e.g. on a mirror |
+| `tags_page.wordcloud2` | wordcloud2.js 1.2.3 on jsDelivr | Script the `wordcloud` style draws with |
+
+- `graph`: one circle per tag, sized by its number of posts; two tags that appear on the same post are linked. Drag a circle to move it, hover to light up its neighbours, click to open the tag.
+- `sphere`: the tags on a slowly turning ball; the mouse position sets the direction and speed, and hovering a tag stops it. Written without a library.
+- `wordcloud`: the tags packed into one block, a few of them upright, larger for more posts.
+- `index`: the tags under their first letter, Chinese names under the initial of their pinyin, each with its number of posts; click a tag to list its posts. It needs no script.
+- Every style shows a card with the tag's posts on hover. Touch screens have no hover, so there the first tap shows the card and the second opens the tag.
+- The page always contains the plain list of tags. It is what readers see when scripts are off or the library cannot be loaded, and it stays in the page, out of sight, for screen readers and keyboard users, who see it again when they tab into it.
+- Only this page loads a library, and only the one its style needs.
 
 ### Post pages
 
@@ -254,3 +273,5 @@ Hexo caches the rendered stylesheet by the entry file only, so after editing a `
 ## License
 
 [BSD 3-Clause](LICENSE)
+
+The page of all tags loads, at the reader's end and only for the style that needs it, [d3](https://d3js.org/) (ISC licence, copyright Mike Bostock) for `graph` and [wordcloud2.js](https://github.com/timdream/wordcloud2.js) (MIT licence, copyright Timothy Guan-tin Chien) for `wordcloud`. Neither is copied into this package.

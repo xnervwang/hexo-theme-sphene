@@ -76,6 +76,22 @@ numbering:
   from: oldest
 
 # ---------------------------------------------------------------
+# Page of all tags
+# ---------------------------------------------------------------
+
+tags_page:
+  # graph (tags linked when they share a post), sphere (rotating 3D sphere), wordcloud (packed word cloud) or index (grouped like a book index).
+  style: graph
+  # Tag names left off this page, e.g. [Original, Draft]; a list in _config.sphene.yml replaces this one.
+  exclude:
+  # Height in pixels of the graph, sphere and word cloud on wide screens; narrow screens scale it to their width.
+  height: 640
+  # d3 7 script for the graph style; point it at a mirror if jsDelivr is slow for your readers.
+  d3: https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js
+  # wordcloud2.js script for the wordcloud style.
+  wordcloud2: https://cdn.jsdelivr.net/npm/wordcloud@1.2.3/src/wordcloud2.js
+
+# ---------------------------------------------------------------
 # Post pages
 # ---------------------------------------------------------------
 

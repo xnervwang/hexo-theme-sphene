@@ -6,7 +6,8 @@
 const REPLACED_PATHS = [
   ['menu'],
   ['fonts', 'families'],
-  ['footer', 'social']
+  ['footer', 'social'],
+  ['tags_page', 'exclude']
 ];
 
 function getPath(obj, path) {
