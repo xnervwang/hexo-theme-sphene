@@ -1,0 +1,99 @@
+name: Tests
+
+on:
+  push:
+    branches: [main, ci-tests]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+    working-directory: test
+
+jobs:
+  # Builds the test site with every option variant, then runs the unit tests
+  # and the checks of the generated files. Node versions: the lower bound of
+  # the theme's engines field and every release line still maintained.
+  build:
+    name: Build and unit tests (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: ['20.19.0', '22', '24', '26']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: test/package-lock.json
+      # The browser test tools are not needed here.
+      - run: npm ci --omit=dev
+      - run: npm run build
+      - run: npm run test:unit
+      - run: npm run test:static
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-logs-${{ matrix.os }}-node-${{ matrix.node }}
+          path: |
+            test/out/*.build.log
+            test/out/*.build.json
+            test/out/.config/
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  # Browser tests. Ubuntu runs every project; macOS runs WebKit, the engine of
+  # Safari, on the desktop and the phone; Windows runs Chromium, whose font
+  # fallback there differs from the other systems.
+  e2e:
+    name: Browser tests (${{ matrix.os }}, ${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, name: chromium, browser: chromium, projects: chromium-desktop pixel-7 }
+          - { os: ubuntu-latest, name: firefox, browser: firefox, projects: firefox-desktop }
+          - { os: ubuntu-latest, name: webkit, browser: webkit, projects: webkit-desktop iphone-17 ipad }
+          - { os: macos-latest, name: webkit, browser: webkit, projects: webkit-desktop iphone-17 }
+          - { os: windows-latest, name: chromium, browser: chromium, projects: chromium-desktop }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: test/package-lock.json
+      - run: npm ci
+      - name: Install the browser
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            npx playwright install --with-deps ${{ matrix.browser }}
+          else
+            npx playwright install ${{ matrix.browser }}
+          fi
+      - run: npm run build -- default tags-sphere tags-wordcloud tags-index
+      - name: Run the browser tests
+        run: npx playwright test -c e2e/playwright.config.js $(printf -- '--project=%s ' ${{ matrix.projects }})
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-${{ matrix.os }}-${{ matrix.name }}
+          path: |
+            test/e2e/report/
+            test/e2e/screenshots/
+            test/e2e/results/
+          if-no-files-found: ignore
