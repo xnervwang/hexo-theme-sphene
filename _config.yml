@@ -42,7 +42,7 @@ theme_color:
 # Navigation
 # ---------------------------------------------------------------
 
-# Header links in order, as `key: path` or `key: {url, label, new_tab}`; a menu in _config.sphene.yml replaces this one.
+# Header links in order, as `key: path`, `key: {url, label, new_tab}` or `key: {section: key}`; a menu in _config.sphene.yml replaces this one.
 menu:
   home: /
   categories: /categories/
@@ -66,14 +66,48 @@ post_list:
   group_by_year: true
   # Show each post's category.
   category: true
+  # Name each post's section before its category, as "Tech · Linux"; only with sections, and not on a section's own list.
+  section: true
   # Show each post's date.
   date: true
+  # Show a thumbnail in each row; a section's list.thumbnail overrides it for that section's posts.
+  thumbnail: false
 
 numbering:
   # Number posts in lists, on post pages and in the previous and next links.
   enable: true
   # Which post is number 01: oldest or newest.
   from: oldest
+
+# ---------------------------------------------------------------
+# Sections: groups of categories with list pages of their own
+# ---------------------------------------------------------------
+
+sections:
+  # Key of the section that takes posts outside every section; empty uses the first one.
+  default:
+  # Sections in order; empty turns them off, and a list in _config.sphene.yml replaces this one. Each entry has:
+  #   key: tech                       # name used by sections.default, menu entries and front-matter `section`
+  #   label: Tech                     # shown in the menu, the list title and post rows; a string or {zh-CN: 技术, en: Tech}
+  #   path: /tech/                    # address of the section's list; empty uses /<key>/
+  #   categories: [Linux, Windows]    # categories whose posts belong here, by name; front-matter `section` overrides them
+  #   list: {thumbnail: true}         # post_list.thumbnail, summary and summary_length for this section's rows
+  #   post: {toc: {enable: false}}    # post options for this section's posts, with the same keys as post below
+  items:
+
+thumbnail:
+  # Where a thumbnail comes from, tried in order: front_matter (the keys below) and first_image (the first image in the text).
+  lookup: [front_matter, first_image]
+  # Front-matter keys holding the thumbnail, a path under the site root or a URL, tried in order.
+  front_matter_keys: [thumbnail, cover]
+  # Image for posts without one, a path under the site root or a URL; empty shows no thumbnail for them.
+  placeholder:
+  # Width to height of the thumbnail, e.g. 4/3, 16/9 or 1; the image is cropped to fill it.
+  ratio: 4/3
+  # Width of a right or left thumbnail on wide screens; narrow screens use 70% of it.
+  size: 96px
+  # right or left of the title and summary, or card: above the row, across the title column.
+  position: right
 
 # ---------------------------------------------------------------
 # Page of all tags

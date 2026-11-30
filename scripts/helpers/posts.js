@@ -3,13 +3,11 @@
 
 const { htmlToText, truncate } = require('../lib/text');
 const { isBlank, pick, positiveNumber } = require('../lib/config');
+const { toArray } = require('../lib/lists');
+const sections = require('../lib/sections');
 
-function toArray(list) {
-  if (!list) return [];
-  if (Array.isArray(list)) return list;
-  if (typeof list.toArray === 'function') return list.toArray();
-  return typeof list[Symbol.iterator] === 'function' ? Array.from(list) : [];
-}
+// One option for one post: front-matter, then the post's section, then the theme.
+const option = (post, path, fallback) => sections.option(hexo, post, path, fallback);
 
 // The zh collation orders Han names by pinyin but puts all of them before
 // Latin ones; names starting with Latin letters, digits or symbols go first.
@@ -77,10 +75,9 @@ const SUMMARY_SOURCES = {
 };
 
 hexo.extend.helper.register('sphene_summary', function(post) {
-  const options = this.theme.post_list || {};
-  const source = SUMMARY_SOURCES[pick(options.summary, 'auto')];
+  const source = SUMMARY_SOURCES[pick(option(post, 'post_list.summary'), 'auto')];
   if (!source) return '';
-  return truncate(htmlToText(source(post)), positiveNumber(options.summary_length, 120));
+  return truncate(htmlToText(source(post)), positiveNumber(option(post, 'post_list.summary_length'), 120));
 });
 
 // Hexo stores a category chain from parent to child; the child is the most specific.
@@ -93,6 +90,10 @@ hexo.extend.helper.register('sphene_leaf_category', post => {
 // hexo-generator-archive assigns posts to those pages.
 hexo.extend.helper.register('sphene_list_count', function() {
   const { page, site } = this;
+  if (!isBlank(page.section)) {
+    const key = String(page.section);
+    return toArray(site.posts).filter(post => (sections.sectionOf(hexo, post) || {}).key === key).length;
+  }
   if (page.category) {
     const category = toArray(site.categories).find(c => c.path === page.base);
     return category ? category.length : 0;
@@ -151,25 +152,23 @@ hexo.extend.helper.register('sphene_category_rows', function() {
 
 // Front-matter `toc: true` or `toc: false` overrides post.toc.enable for one post.
 hexo.extend.helper.register('sphene_toc', function(post) {
-  const options = (this.theme.post && this.theme.post.toc) || {};
-  const enabled = typeof post.toc === 'boolean' ? post.toc : options.enable;
-  if (!enabled) return '';
+  if (!option(post, 'post.toc.enable')) return '';
   const html = this.toc(post.content, {
     class: 'toc',
     list_number: false,
-    max_depth: positiveNumber(options.max_depth, 3)
+    max_depth: positiveNumber(option(post, 'post.toc.max_depth'), 3)
   });
-  const minimum = isBlank(options.min_headings) ? 2 : Number(options.min_headings);
+  const minHeadings = option(post, 'post.toc.min_headings');
+  const minimum = isBlank(minHeadings) ? 2 : Number(minHeadings);
   return html && (html.match(/<li /g) || []).length >= minimum ? html : '';
 });
 
 // Where the metadata and the table of contents go on post pages; pages use
 // the same column of text as posts.
 hexo.extend.helper.register('sphene_post_layout', function() {
-  const post = this.theme.post || {};
   return {
-    meta: (post.meta || {}).layout === 'column' ? 'column' : 'inline',
-    toc: (post.toc || {}).position === 'left' ? 'left' : 'right'
+    meta: option(this.page, 'post.meta.layout') === 'column' ? 'column' : 'inline',
+    toc: option(this.page, 'post.toc.position') === 'left' ? 'left' : 'right'
   };
 });
 
@@ -177,8 +176,8 @@ hexo.extend.helper.register('sphene_post_layout', function() {
 // stylesheet default, none hides the counters, any other list-style-type
 // keyword replaces it.
 hexo.extend.helper.register('sphene_toc_style', function() {
-  const toc = (this.theme.post && this.theme.post.toc) || {};
-  const style = isBlank(toc.numbering) || toc.numbering === false ? 'none' : String(toc.numbering).trim();
+  const numbering = option(this.page, 'post.toc.numbering');
+  const style = isBlank(numbering) || numbering === false ? 'none' : String(numbering).trim();
   if (style === 'none') return ' data-numbering="none"';
   if (style === 'lower-roman' || !/^[a-z][a-z-]*$/.test(style)) return '';
   return ` style="--toc-counter: ${style}"`;
@@ -200,15 +199,14 @@ hexo.extend.helper.register('sphene_updated', function(post) {
 // shows it when post.copyright.enable is off; `license` and `license_url`
 // replace the defaults for that post.
 hexo.extend.helper.register('sphene_copyright', function() {
-  const options = (this.theme.post && this.theme.post.copyright) || {};
   const { page, config } = this;
-  const enabled = typeof page.copyright === 'boolean' ? page.copyright : options.enable;
-  if (!enabled) return null;
+  if (!option(page, 'post.copyright.enable')) return null;
+  const author = option(page, 'post.copyright.author');
   const ownLicense = !isBlank(page.license);
   return {
-    author: options.author === false ? '' : String(pick(options.author, config.author || '')),
-    link: options.link === false ? '' : this.sphene_canonical(),
-    license: String(ownLicense ? page.license : pick(options.license, '')),
-    license_url: String(ownLicense ? pick(page.license_url, '') : pick(options.license_url, ''))
+    author: author === false ? '' : String(pick(author, config.author || '')),
+    link: option(page, 'post.copyright.link') === false ? '' : this.sphene_canonical(),
+    license: String(ownLicense ? page.license : pick(option(page, 'post.copyright.license'), '')),
+    license_url: String(ownLicense ? pick(page.license_url, '') : pick(option(page, 'post.copyright.license_url'), ''))
   };
 });

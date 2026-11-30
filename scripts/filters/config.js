@@ -4,14 +4,18 @@
 const { applyReplacedPaths, getPath, isBlank, BAIDU_ID, GA4_ID } = require('../lib/config');
 const custom = require('../lib/custom');
 const tagsPage = require('../lib/tags');
+const sections = require('../lib/sections');
 
 // Options with a fixed set of values; any other value falls back to the first.
 const CHOICES = [
   [['post', 'meta', 'layout'], ['inline', 'column']],
   [['post', 'toc', 'position'], ['right', 'left']],
   [['style', 'texture'], ['dots', 'none']],
-  [['tags_page', 'style'], tagsPage.STYLES]
+  [['tags_page', 'style'], tagsPage.STYLES],
+  [['thumbnail', 'position'], ['right', 'left', 'card']]
 ];
+
+const THUMBNAIL_SOURCES = ['front_matter', 'first_image'];
 
 // Runs before every generation, after Hexo has merged _config.sphene.yml into
 // hexo.theme.config. hexo-generator-index reads index_generator.per_page only
@@ -45,6 +49,23 @@ hexo.extend.filter.register('before_generate', () => {
     const value = getPath(theme, path);
     if (!isBlank(value) && value !== false && !values.includes(value)) {
       hexo.log.warn('Sphene: %s is "%s", not one of %s; %s is used.', path.join('.'), value, values.join(', '), values[0]);
+    }
+  }
+
+  const lookup = getPath(theme, ['thumbnail', 'lookup']);
+  for (const source of Array.isArray(lookup) ? lookup : isBlank(lookup) ? [] : [lookup]) {
+    if (!THUMBNAIL_SOURCES.includes(source)) {
+      hexo.log.warn('Sphene: thumbnail.lookup has "%s", not one of %s; it is skipped.', source, THUMBNAIL_SOURCES.join(', '));
+    }
+  }
+
+  sections.load(hexo);
+  const { byKey } = sections.sections(hexo);
+  const menu = theme.menu || {};
+  for (const key of Object.keys(menu)) {
+    const entry = menu[key];
+    if (entry && typeof entry === 'object' && !isBlank(entry.section) && !byKey.has(String(entry.section).trim())) {
+      hexo.log.warn('Sphene: menu.%s names section "%s", which is not the key of a section; the entry is left out.', key, entry.section);
     }
   }
 

@@ -1,10 +1,18 @@
 {#- Expects `index_posts`: the posts to list, newest first. #}
+{#- The thumbnail repeats the title link, so it is kept out of the tab order and away from screen readers. #}
+{%- macro entry_thumb(post, thumb) -%}
+<a class="entry-thumb{% if thumb.placeholder %} is-placeholder{% endif %}" href="{{ url_for(post.path) }}" tabindex="-1" aria-hidden="true"><img src="{{ thumb.src | e }}" alt="{{ (post.title or post.slug) | e }}" loading="lazy" decoding="async"></a>
+{%- endmacro %}
 {%- set list = theme.post_list or {} %}
 {%- set numbered = theme.numbering and theme.numbering.enable %}
 {%- set groups = sphene_group_by_year(index_posts) %}
+{#- The category column also names the section, except on a section's own list. #}
+{%- set section_column = sphene_list_sections() %}
+{%- set category_column = list.category or section_column %}
+{%- set thumb_position = sphene_thumbnail_position() %}
 {#- Without year headings the year moves into each date, except on year archives whose title is the year. #}
 {%- set date_format = __('date.short') if (groups[0] and groups[0].year) or page.year else __('date.list') %}
-<div class="post-index{% if not numbered %} no-number{% endif %}{% if not list.category %} no-category{% endif %}{% if not list.date %} no-date{% endif %}">
+<div class="post-index{% if not numbered %} no-number{% endif %}{% if not category_column %} no-category{% endif %}{% if not list.date %} no-date{% endif %}">
 {%- for group in groups %}
 <section class="year-group">
   {%- if group.year %}
@@ -12,7 +20,11 @@
   {%- endif %}
   <ul class="entries">
     {%- for post in group.posts %}
-    <li class="entry">
+    {%- set thumb = sphene_thumbnail(post) %}
+    <li class="entry{% if thumb %} has-thumb thumb-{{ thumb_position }}{% endif %}">
+      {%- if thumb and thumb_position == 'card' %}
+      {{ entry_thumb(post, thumb) }}
+      {%- endif %}
       {%- if numbered %}
       <span class="entry-no">{{ sphene_post_no(post) }}</span>
       {%- endif %}
@@ -22,10 +34,17 @@
         {%- if summary %}
         <p class="entry-summary">{{ summary | e }}</p>
         {%- endif %}
+        {%- if thumb and thumb_position != 'card' %}
+        {{ entry_thumb(post, thumb) }}
+        {%- endif %}
       </div>
-      {%- if list.category %}
-      {%- set category = sphene_leaf_category(post) %}
-      <span class="entry-category">{% if category %}<a href="{{ url_for(category.path) }}">{{ category.name | e }}</a>{% endif %}</span>
+      {%- if category_column %}
+      {%- set category = sphene_leaf_category(post) if list.category else null %}
+      {%- set section = sphene_section(post) if section_column else null %}
+      <span class="entry-category">
+        {%- if section %}<a href="{{ section.url }}">{{ section.label | e }}</a>{% if category %}<span class="sep" aria-hidden="true">·</span>{% endif %}{% endif -%}
+        {%- if category %}<a href="{{ url_for(category.path) }}">{{ category.name | e }}</a>{% endif -%}
+      </span>
       {%- endif %}
       {%- if list.date %}
       <time class="entry-date" datetime="{{ sphene_datetime(post.date) }}">{{ date(post.date, date_format) }}</time>

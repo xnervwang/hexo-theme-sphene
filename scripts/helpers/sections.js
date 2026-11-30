@@ -1,0 +1,83 @@
+/* global hexo */
+'use strict';
+
+const { isBlank, pick, localized } = require('../lib/config');
+const sections = require('../lib/sections');
+
+const ABSOLUTE_URL = /^(?:[a-z][a-z0-9+.-]*:)?\/\//i;
+const FIRST_IMAGE = /<img\b[^>]*?\ssrc=["']([^"']+)["']/i;
+const POSITIONS = ['right', 'left', 'card'];
+
+function view(ctx, section) {
+  return {
+    key: section.key,
+    label: localized(section.label, ctx.page.lang) || section.key,
+    path: section.path,
+    url: section.path ? ctx.url_for('/' + section.path) : ''
+  };
+}
+
+// The section of a post, or of a key; null without sections.
+hexo.extend.helper.register('sphene_section', function(target) {
+  if (isBlank(target)) return null;
+  const section = typeof target === 'string' ? sections.sections(hexo).byKey.get(target) : sections.sectionOf(hexo, target);
+  return section ? view(this, section) : null;
+});
+
+// The section of the page being rendered: the one a section list shows, or
+// the one a post belongs to.
+hexo.extend.helper.register('sphene_current_section', function() {
+  const { page } = this;
+  if (this.is_post()) return this.sphene_section(page);
+  return isBlank(page.section) ? null : this.sphene_section(String(page.section));
+});
+
+// One theme option for one post, after its front-matter and its section.
+hexo.extend.helper.register('sphene_option', function(path, post, fallback) {
+  return sections.option(hexo, post || null, String(path), fallback);
+});
+
+// Whether rows of a post list name the section before the category. A
+// section's own list leaves it out, since every row would repeat it.
+hexo.extend.helper.register('sphene_list_sections', function() {
+  if (!sections.sections(hexo).items.length || !isBlank(this.page.section)) return false;
+  return Boolean((this.theme.post_list || {}).section);
+});
+
+hexo.extend.helper.register('sphene_thumbnail_position', function() {
+  const position = (this.theme.thumbnail || {}).position;
+  return POSITIONS.includes(position) ? position : POSITIONS[0];
+});
+
+function list(value) {
+  if (isBlank(value)) return [];
+  return (Array.isArray(value) ? value : [value]).filter(v => !isBlank(v)).map(v => String(v).trim());
+}
+
+// Front-matter values are site paths or URLs; an image in the text keeps the
+// address it has there, resolved against the post when it is relative.
+function address(ctx, post, src, fromText) {
+  const value = String(src).trim();
+  if (ABSOLUTE_URL.test(value) || /^data:/i.test(value)) return value;
+  if (value.startsWith('/')) return fromText ? value : ctx.url_for(value);
+  return ctx.url_for(String(post.path || '').replace(/[^/]*$/, '') + value);
+}
+
+// The thumbnail of a post in a list, as { src, placeholder }, or null when
+// its section does not show thumbnails or there is no image to show. The
+// sources are tried in the order of thumbnail.lookup.
+hexo.extend.helper.register('sphene_thumbnail', function(post) {
+  if (!post || !sections.option(hexo, post, 'post_list.thumbnail', false)) return null;
+  const options = this.theme.thumbnail || {};
+  for (const source of list(options.lookup)) {
+    if (source === 'front_matter') {
+      const key = list(options.front_matter_keys).find(k => typeof post[k] === 'string' && post[k].trim());
+      if (key) return { src: address(this, post, post[key], false), placeholder: false };
+    } else if (source === 'first_image') {
+      const match = FIRST_IMAGE.exec(post.content || '');
+      if (match && !/^data:/i.test(match[1])) return { src: address(this, post, match[1], true), placeholder: false };
+    }
+  }
+  const placeholder = pick(options.placeholder, '');
+  return placeholder ? { src: address(this, post, placeholder, false), placeholder: true } : null;
+});

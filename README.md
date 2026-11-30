@@ -3,6 +3,7 @@
 A paper-toned, typography-first theme for [Hexo](https://hexo.io/).
 
 - Year-grouped, numbered post index on the home, archive, category and tag pages
+- Sections that group categories, each with list pages, a menu entry, optional thumbnails and its own post settings
 - Page of all tags drawn as a tag graph, a rotating sphere, a word cloud or a book index
 - Post pages with the date, reading time and tags under the title or in a side column, a drop cap and a table of contents on either side that follows the reader
 - Local search, code copy buttons, MathJax on demand
@@ -47,7 +48,7 @@ Put overrides in `_config.sphene.yml` at the site root; do not edit the theme's 
 How the two files combine:
 
 - Hexo merges the site file into the theme defaults key by key, so a site sets only the keys it changes.
-- Hexo merges lists by appending, which would keep every default item. Sphene therefore takes `menu`, `fonts.families`, `footer.social` and `tags_page.exclude` from the site file whole whenever the site sets them.
+- Hexo merges lists by appending, which would keep every default item. Sphene therefore takes `menu`, `fonts.families`, `footer.social`, `tags_page.exclude`, `sections.items`, `thumbnail.lookup` and `thumbnail.front_matter_keys` from the site file whole whenever the site sets them.
 - An empty value (`key:`) overrides the default with nothing, which turns that option off; to keep a default, leave the key out.
 - `theme_config` in the site's `_config.yml` works the same way and wins over `_config.sphene.yml`.
 
@@ -86,9 +87,11 @@ analytics:
 
 | Option | Default | Notes |
 |---|---|---|
-| `menu` | home, categories, archives, about | `key: path` or `key: {url, label, new_tab}`; replaced whole by the site's menu, so it also sets the order |
+| `menu` | home, categories, archives, about | `key: path`, `key: {url, label, new_tab}` or `key: {section: <key>}`; replaced whole by the site's menu, so it also sets the order |
 
 - A label comes from `label`, then `menu.<key>` in the language files, then the key itself; `label` may be a map such as `{zh-CN: 项目, en: Projects}`.
+- `{section: tech}` links to that section's list and takes the section's label unless the entry has its own; an unknown key is left out with a warning.
+- On a post page the entry of the post's section is marked as current; without one, the home entry is.
 - Absolute URLs open in a new tab unless `new_tab: false`; an entry set to `false` is left out.
 
 ### Post lists
@@ -102,8 +105,63 @@ These apply to the home page and to the archive, category and tag pages.
 | `post_list.summary_length` | `120` | Characters before the ellipsis |
 | `post_list.group_by_year` | `true` | `false` lists posts without year headings and puts the year in each date |
 | `post_list.category`, `post_list.date` | `true`, `true` | A hidden column gives its space to the title or the category |
+| `post_list.section` | `true` | Names the section before the category, as "Tech · Linux"; only with sections, and not on a section's own list |
+| `post_list.thumbnail` | `false` | A thumbnail in each row; a section's `list.thumbnail` overrides it for its posts |
 | `numbering.enable` | `true` | Post numbers in lists, above post titles and in the previous and next links |
 | `numbering.from` | `oldest` | `oldest` or `newest` gets number 01 |
+
+### Sections and thumbnails
+
+A section groups categories, such as Tech, Life and Essays, and gets list pages of its own; Hexo has no such level above its categories.
+
+```yaml
+# _config.sphene.yml
+sections:
+  default: tech
+  items:
+    - key: tech
+      label: {zh-CN: 技术, en: Tech}
+      categories: [Linux, Windows, Databases]
+    - key: life
+      label: {zh-CN: 生活, en: Life}
+      path: /life/
+      categories: [Travel, Photography]
+      list:
+        thumbnail: true
+      post:
+        toc: {enable: false}
+menu:
+  home: /
+  tech: {section: tech}
+  life: {section: life}
+  archives: /archives/
+```
+
+| Option | Default | Notes |
+|---|---|---|
+| `sections.default` | empty | Key of the section for posts outside every section; empty uses the first section |
+| `sections.items` | empty | Sections in order; replaced whole by the site's list |
+| `sections.items[].key` | required | Name used by `default`, menu entries and front-matter `section` |
+| `sections.items[].label` | the key | A string or a map such as `{zh-CN: 技术, en: Tech}` |
+| `sections.items[].path` | `/<key>/` | Address of the list; later pages at `<path>page/2/` and so on |
+| `sections.items[].categories` | empty | Category names whose posts belong to the section |
+| `sections.items[].list` | empty | `thumbnail`, `summary` and `summary_length` from `post_list`, for this section's rows in every list |
+| `sections.items[].post` | empty | Any `post.*` option for this section's posts, with the same keys as `post` |
+| `thumbnail.lookup` | `[front_matter, first_image]` | Sources tried in order; replaced whole by the site's list |
+| `thumbnail.front_matter_keys` | `[thumbnail, cover]` | Front-matter keys tried in order by `front_matter` |
+| `thumbnail.placeholder` | empty | Image for posts with none; empty shows no thumbnail for them |
+| `thumbnail.ratio` | `4/3` | Width to height, e.g. `16/9`, `4:3` or `1`; the image is cropped to fill it |
+| `thumbnail.size` | `96px` | Width of `right` and `left` thumbnails; narrow screens use 70% of it |
+| `thumbnail.position` | `right` | `right` or `left` of the title and summary, or `card`: above the row, as wide as the title column |
+
+- Without `sections.items` the theme behaves as if this part did not exist: no section pages, no section names in lists, no thumbnails unless `post_list.thumbnail` is on.
+- A post belongs to the section named by its front-matter `section`; else to the first of its categories, in front-matter order, that a section lists; else to `sections.default`.
+- Mistakes are reported as warnings when the site is built: a category listed by two sections belongs to the first; a front-matter `section` that names no section is ignored; a `sections.default` that names none falls back to the first section; a menu entry that names none is left out.
+- Each section gets a list at its `path` drawn with the home page template: the section's label as the title, the post count, year headings and pagination. Posts per page and their order are those of the home page; a section without posts gets no pages.
+- The home page lists every post. Post numbers are counted across the whole site, so a post has the same number on the home page, its section list and its own page.
+- An option for a post is read from its front-matter (`toc`, `drop_cap`, `copyright`), then from its section's `post` or `list`, then from the site and theme config. A key in a section set to an empty value turns that option off for the section, as it does in `_config.sphene.yml`.
+- Thumbnails are `<img loading="lazy">` in a box of fixed ratio, with the post title as `alt`; the image link repeats the title link, so it is skipped by keyboard and screen readers. A relative front-matter path or image address is resolved against the post's address.
+- With `card` the thumbnail is as wide as the title column, so a wider `ratio` such as `16/9` keeps those rows shorter.
 
 ### Page of all tags
 
@@ -240,13 +298,15 @@ Run `hexo clean` after editing the `custom.style` file: Hexo caches the styleshe
 | Key | Effect |
 |---|---|
 | `toc: false` / `toc: true` | Turns the table of contents off, or on when `post.toc.enable` is off |
-| `drop_cap: false` | No drop cap on this post |
+| `drop_cap: false` / `drop_cap: true` | Turns the drop cap off, or on when `post.drop_cap` is off |
 | `mathjax: true` | Loads MathJax on this page |
 | `copyright: false` / `true`, `license`, `license_url` | Hides or shows the licence notice and replaces its licence |
 | `comments: false` | No giscus on this page |
 | `hidden_title: true` | Hides the title from view; screen readers and the `<title>` still have it |
 | `description` | Summary in lists and the meta description |
 | `image` or `cover` | Share image |
+| `section` | Key of the section the post belongs to, whatever its categories |
+| `thumbnail` or `cover` | Thumbnail in lists where the post's section shows thumbnails; the keys are set by `thumbnail.front_matter_keys` |
 | `noindex: true` | `robots` meta set to `noindex`, no canonical link |
 | `lang` | Interface language of the page |
 
@@ -279,7 +339,7 @@ Tags and categories are sorted with names in Latin letters, digits and symbols f
 |---|---|---|
 | Search | hexo-generator-searchdb | `search: { path: search.xml, field: post, format: html }` |
 | RSS link in `<head>` | hexo-generator-feed | added automatically when the plugin is installed |
-| Pages | hexo-generator-index, -archive, -category, -tag | |
+| Pages | hexo-generator-index, -archive, -category, -tag | Section lists come from the theme itself |
 
 Code highlighting works with `highlight.hljs` on or off.
 

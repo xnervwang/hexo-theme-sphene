@@ -1,8 +1,23 @@
 {% extends '_layout.njk' %}
 
-{% block title %}{% if page.current > 1 %}{{ __('title.page', page.current) }} | {% endif %}{{ config.title | e }}{% endblock %}
+{#- Also draws the list of a section, whose pages carry the section key in page.section. #}
+{% block title %}
+{%- set section = sphene_section(page.section) if page.section else null -%}
+{%- if section -%}
+{{ section.label | e }}{% if page.current > 1 %} · {{ __('title.page', page.current) }}{% endif %} | {{ config.title | e }}
+{%- else -%}
+{% if page.current > 1 %}{{ __('title.page', page.current) }} | {% endif %}{{ config.title | e }}
+{%- endif -%}
+{% endblock %}
 
 {% block content %}
+{%- set section = sphene_section(page.section) if page.section else null %}
+{%- if section %}
+<header class="list-head">
+  <h1 class="list-title">{{ section.label | e }}</h1>
+  <p class="list-count">{{ _p('list.count', sphene_list_count()) }}</p>
+</header>
+{%- endif %}
 {%- set index_posts = page.posts %}
 {% include '_partials/post-index.njk' %}
 {% include '_partials/pagination.njk' %}

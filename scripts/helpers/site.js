@@ -2,8 +2,9 @@
 'use strict';
 
 const { htmlToText } = require('../lib/text');
-const { isBlank, pick, positiveNumber, cssValue, cssLength } = require('../lib/config');
+const { isBlank, pick, localized, positiveNumber, cssValue, cssLength } = require('../lib/config');
 const custom = require('../lib/custom');
+const sections = require('../lib/sections');
 
 const ABSOLUTE_URL = /^(?:[a-z][a-z0-9+.-]*:)?\/\//i;
 // A URL written into url("...") inside a <style> element.
@@ -14,34 +15,42 @@ function stripIndex(path) {
   return String(path || '').replace(/(^|\/)index\.html$/, '$1');
 }
 
-// A label is either one string or a map from language code to string.
-function localized(label, lang) {
-  if (isBlank(label) || typeof label !== 'object') return isBlank(label) ? '' : String(label);
-  return String(pick(label[lang], pick(label[String(lang).split('-')[0]], Object.values(label)[0] || '')));
-}
-
-// Entries are `key: path` or `key: {url, label, new_tab}`; a key the language
-// files do not know is shown as written. An entry set to false is left out.
+// Entries are `key: path`, `key: {url, label, new_tab}` or `key: {section}`;
+// a key the language files do not know is shown as written. An entry set to
+// false, or naming a section that does not exist, is left out. A post marks
+// the entry of its section when the menu has one, and the home entry otherwise.
 hexo.extend.helper.register('sphene_menu', function() {
   const menu = this.theme.menu || {};
   const current = '/' + stripIndex(this.path);
+  const { byKey } = sections.sections(hexo);
+  const here = this.sphene_current_section();
+  const sectionOf = entry => (entry && typeof entry === 'object' && !isBlank(entry.section) ? byKey.get(String(entry.section).trim()) : null);
+  const postInMenu = Boolean(this.is_post() && here && Object.keys(menu).some(key => {
+    const section = sectionOf(menu[key]);
+    return section && section.key === here.key;
+  }));
   const items = [];
   for (const key of Object.keys(menu)) {
     const value = menu[key];
     if (!value) continue;
     const entry = typeof value === 'object' ? value : { url: value };
-    const target = String(pick(entry.url, pick(entry.path, '')));
+    const section = sectionOf(entry);
+    if (!isBlank(entry.section) && !(section && section.path)) continue;
+    const target = section ? '/' + section.path : String(pick(entry.url, pick(entry.path, '')));
     if (!target) continue;
     const external = ABSOLUTE_URL.test(target);
     let active = false;
-    if (!external) {
+    if (section) {
+      active = Boolean(here && here.key === section.key) || current.startsWith(target);
+    } else if (!external) {
       const path = stripIndex(target);
-      active = path === '/' ? this.is_home() || this.is_post() : current.startsWith(path);
+      active = path === '/' ? this.is_home() || (this.is_post() && !postInMenu) : current.startsWith(path);
     }
     const translated = this.__('menu.' + key);
+    const own = localized(entry.label, this.page.lang);
     items.push({
       key,
-      label: localized(entry.label, this.page.lang) || (translated === 'menu.' + key ? key : translated),
+      label: own || (section ? localized(section.label, this.page.lang) || section.key : '') || (translated === 'menu.' + key ? key : translated),
       href: this.url_for(target),
       new_tab: typeof entry.new_tab === 'boolean' ? entry.new_tab : external,
       active
@@ -106,6 +115,16 @@ hexo.extend.helper.register('sphene_fonts', function() {
   };
 });
 
+// thumbnail.ratio as a CSS aspect-ratio: 4/3, 4:3, 4 / 3 or 1.5.
+function cssRatio(value) {
+  if (isBlank(value)) return '';
+  const match = /^\s*(\d+(?:\.\d+)?)\s*(?:[/:]\s*(\d+(?:\.\d+)?)\s*)?$/.exec(String(value));
+  if (!match) return '';
+  const width = Number(match[1]);
+  const height = match[2] === undefined ? 1 : Number(match[2]);
+  return width > 0 && height > 0 ? width + ' / ' + height : '';
+}
+
 // Site overrides of the CSS custom properties in source/css/_variables.styl.
 // Values that could break out of the declaration are dropped.
 hexo.extend.helper.register('sphene_style_overrides', function() {
@@ -121,6 +140,11 @@ hexo.extend.helper.register('sphene_style_overrides', function() {
     ['--font-sans', cssValue(fonts.sans)],
     ['--font-mono', cssValue(fonts.mono)]
   ];
+  const thumbnail = this.theme.thumbnail || {};
+  const ratio = cssRatio(thumbnail.ratio);
+  const size = cssLength(thumbnail.size);
+  if (ratio && ratio !== '4 / 3') declarations.push(['--thumb-ratio', ratio]);
+  if (size && size !== '96px') declarations.push(['--thumb-size', size]);
   const logo = this.sphene_logo();
   if (logo && (logo.width !== 58 || logo.height !== 58)) {
     declarations.push(['--logo-width', logo.width + 'px'], ['--logo-height', logo.height + 'px']);

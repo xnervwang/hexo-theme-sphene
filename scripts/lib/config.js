@@ -7,7 +7,10 @@ const REPLACED_PATHS = [
   ['menu'],
   ['fonts', 'families'],
   ['footer', 'social'],
-  ['tags_page', 'exclude']
+  ['tags_page', 'exclude'],
+  ['sections', 'items'],
+  ['thumbnail', 'lookup'],
+  ['thumbnail', 'front_matter_keys']
 ];
 
 function getPath(obj, path) {
@@ -46,6 +49,12 @@ function pick(value, fallback) {
   return isBlank(value) ? fallback : value;
 }
 
+// A label is either one string or a map from language code to string.
+function localized(label, lang) {
+  if (isBlank(label) || typeof label !== 'object') return isBlank(label) ? '' : String(label);
+  return String(pick(label[lang], pick(label[String(lang).split('-')[0]], Object.values(label)[0] || '')));
+}
+
 function positiveNumber(value, fallback) {
   const n = Number(value);
   return Number.isFinite(n) && n > 0 ? n : fallback;
@@ -73,4 +82,4 @@ function cssLength(value) {
 const BAIDU_ID = /^[0-9a-f]{32}$/i;
 const GA4_ID = /^G-[A-Z0-9]+$/i;
 
-module.exports = { REPLACED_PATHS, getPath, applyReplacedPaths, isBlank, pick, positiveNumber, cssValue, cssLength, BAIDU_ID, GA4_ID };
+module.exports = { REPLACED_PATHS, getPath, applyReplacedPaths, isBlank, pick, localized, positiveNumber, cssValue, cssLength, BAIDU_ID, GA4_ID };

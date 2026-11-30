@@ -3,6 +3,7 @@
 
 const { htmlToText, truncate, escapeHTML } = require('../lib/text');
 const { isBlank } = require('../lib/config');
+const sections = require('../lib/sections');
 
 const BREAK = /<br\s*\/?>/gi;
 
@@ -67,7 +68,8 @@ hexo.extend.helper.register('sphene_open_graph', function() {
   const { page, config } = this;
   const url = this.sphene_canonical();
   const isArticle = this.is_post();
-  const title = page.title ? htmlToText(page.title) : htmlToText(config.title);
+  const section = !isArticle && !page.title ? this.sphene_current_section() : null;
+  const title = htmlToText(page.title || (section && section.label) || config.title);
   const image = shareImage(this, url);
   const tags = [];
   const add = (attr, name, content) => {
@@ -85,7 +87,7 @@ hexo.extend.helper.register('sphene_open_graph', function() {
       add('property', 'article:published_time', this.sphene_datetime(page.date));
       // Without front-matter `updated`, Hexo takes the file time, which says
       // nothing once files are copied; it is published only where the page shows it.
-      const updated = (this.theme.post && this.theme.post.meta && this.theme.post.meta.updated) ? this.sphene_updated(page) : null;
+      const updated = sections.option(hexo, page, 'post.meta.updated') ? this.sphene_updated(page) : null;
       if (updated) add('property', 'article:modified_time', this.sphene_datetime(updated));
       const list = page.tags && typeof page.tags.toArray === 'function' ? page.tags.toArray() : [];
       list.forEach(tag => add('property', 'article:tag', tag.name));

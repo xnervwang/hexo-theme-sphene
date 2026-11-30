@@ -3,9 +3,17 @@
 {% block title %}{{ (page.title or config.title) | e }}{% if page.title %} | {{ config.title | e }}{% endif %}{% endblock %}
 
 {% block content %}
-{%- set options = theme.post or {} %}
-{%- set meta = options.meta or {} %}
-{%- set reading_options = options.reading or {} %}
+{#- Options are read through sphene_option, so that the post's front-matter and its section override the theme. #}
+{%- set meta = {
+  category: sphene_option('post.meta.category', page),
+  date: sphene_option('post.meta.date', page),
+  updated: sphene_option('post.meta.updated', page),
+  tags: sphene_option('post.meta.tags', page)
+} %}
+{%- set reading_options = {
+  enable: sphene_option('post.reading.enable', page),
+  counts: sphene_option('post.reading.counts', page)
+} %}
 {%- set category = sphene_leaf_category(page) if meta.category else false %}
 {%- set number = sphene_post_no(page) %}
 {%- set toc_html = sphene_toc(page) %}
@@ -94,7 +102,7 @@
     <nav class="toc-nav"{{ toc_style }}>{{ toc_html }}</nav>
   </details>
   {%- endif %}
-  <div class="post-body prose{% if options.drop_cap and page.drop_cap !== false %} drop-cap{% endif %}">{{ page.content }}</div>
+  <div class="post-body prose{% if sphene_option('post.drop_cap', page) %} drop-cap{% endif %}">{{ page.content }}</div>
   {%- if toc_html %}
   <aside class="post-side">
     <nav class="toc-nav toc-side" aria-label="{{ __('post.toc') }}"{{ toc_style }}>{{ toc_html }}</nav>
@@ -117,7 +125,7 @@
     </dl>
   </aside>
   {%- endif %}
-  {%- if options.nav and (page.next or page.prev) %}
+  {%- if sphene_option('post.nav', page) and (page.next or page.prev) %}
   <nav class="post-nav">
     {%- if page.next %}
     {%- set next_no = sphene_post_no(page.next) %}
