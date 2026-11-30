@@ -542,6 +542,38 @@
     });
   }
 
+  // A code block or table wider than the text scrolls sideways; while it does,
+  // it takes focus so that keyboard users can scroll it with the arrow keys.
+  function setupScrollRegions() {
+    var regions = toArray(document.querySelectorAll('.prose figure.highlight, .prose pre, .prose table'))
+      .filter(function(node) {
+        if (node.tagName === 'TABLE') return !node.closest('figure.highlight');
+        return node.tagName !== 'PRE' || (!node.closest('figure.highlight') && !node.querySelector('figure.highlight'));
+      });
+    if (!regions.length) return;
+    var pending = false;
+    var update = function() {
+      pending = false;
+      regions.forEach(function(node) {
+        var scrolls = node.scrollWidth > node.clientWidth + 1;
+        if (scrolls && !node.hasAttribute('tabindex')) {
+          node.tabIndex = 0;
+          node.setAttribute('data-scroll-region', '');
+        } else if (!scrolls && node.hasAttribute('data-scroll-region')) {
+          node.removeAttribute('tabindex');
+          node.removeAttribute('data-scroll-region');
+        }
+      });
+    };
+    window.addEventListener('resize', function() {
+      if (pending) return;
+      pending = true;
+      window.requestAnimationFrame(update);
+    });
+    window.addEventListener('load', update);
+    update();
+  }
+
   function onScroll(callback) {
     var pending = false;
     var run = function() {
@@ -658,6 +690,7 @@
 
   setupCopyButtons();
   setupWrappedCode();
+  setupScrollRegions();
   setupTocDrawer();
   setupToc();
   setupSearch();

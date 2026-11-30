@@ -1,8 +1,8 @@
 // Token colours for highlight.js output. Hexo emits bare class names unless the
 // site sets highlight.hljs, which adds an "hljs-" prefix; both forms are covered.
 $tokens = {
-  'comment': #8a8073,
-  'quote': #8a8073,
+  'comment': #6b6359,
+  'quote': #6b6359,
   'doctag': #a3271c,
   'keyword': #a3271c,
   'selector-tag': #a3271c,
@@ -142,7 +142,7 @@ $tokens = {
   font-size: 11px
   letter-spacing: .12em
   line-height: 1.8
-  color: var(--muted)
+  color: unquote('color-mix(in oklab, var(--muted) 65%, var(--ink))')
   cursor: pointer
   opacity: 0
   transition: opacity .15s, color .15s
