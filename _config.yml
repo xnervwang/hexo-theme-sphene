@@ -274,7 +274,7 @@ style:
   texture: dots
   # Image tiled over the background instead of the texture, a path under the site root or a URL.
   background_image:
-  # Widest the page content grows, e.g. 1120px; the post text column is about half of it.
+  # Widest the page content grows, e.g. 1120px; empty keeps 1000px.
   content_width:
 
 # ---------------------------------------------------------------

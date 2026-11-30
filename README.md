@@ -277,7 +277,7 @@ menu:
 Without `updated` in the front-matter Hexo uses the file's modification time; set `updated_option: date` in the site's `_config.yml` if file times are not meaningful.
 
 - The `post.meta.*` and `post.reading.*` switches apply to both layouts; the category and the post number stay in the line above the title.
-- With `inline`, the title, the metadata and the text start at the same left edge, and the text fills the space up to the table of contents (about 45 Chinese characters a line at the default page width). `post.text_width` caps it, e.g. `40rem`. A post without a table of contents, and every standalone page, lets the text take the whole row.
+- With `inline`, the title, the metadata and the text start at the same left edge, and the text fills the space up to the table of contents (about 40 Chinese characters a line at the default page width). `post.text_width` caps it, e.g. `40rem`. A post without a table of contents, and every standalone page, lets the text take the whole row.
 - With `column` and the table of contents on the left, the left column holds the metadata with the table of contents below it.
 - The table of contents stays in view while the post scrolls, and scrolls on its own when it is taller than the window.
 
@@ -305,7 +305,7 @@ Without `updated` in the front-matter Hexo uses the file's modification time; se
 | `style.accent`, `paper`, `ink` | `#c0261c`, `#f5f0e6`, `#1f1b18` | Accent, background and text colours |
 | `style.texture` | `dots` | `dots`, a faint dot grid over the background colour, or `none` |
 | `style.background_image` | empty | Image tiled over the background instead of the texture; a path under the site root or a URL |
-| `style.content_width` | `1120px` | Widest the page grows; a number means pixels |
+| `style.content_width` | `1000px` | Widest the page grows; a number means pixels |
 
 The values become CSS custom properties (`--accent`, `--paper`, `--ink`, `--paper-texture`, `--content-width`, `--font-serif` ...) in a `<style>` element after the theme stylesheet. Values containing `;`, `{`, `}`, `<`, `>`, `\` or `/*` are ignored, and so is a `background_image` address with quotes or spaces.
 
