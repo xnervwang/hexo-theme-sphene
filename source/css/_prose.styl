@@ -93,6 +93,31 @@
     border: 0
     border-top: 1px solid var(--rule)
 
+  // Notes closing a post, such as its own address or where it was reposted
+  // from: small and muted, set off by a fainter rule and more space.
+  hr:has(+ .source-note)
+    margin: 3.6em 0 1em
+    border-top-color: #e4dccd
+    border-top-color: unquote('color-mix(in oklab, var(--rule) 55%, var(--paper))')
+
+  .source-note
+    margin: 0
+    font-family: var(--font-sans)
+    font-size: 12.5px
+    line-height: 1.75
+    letter-spacing: .02em
+    text-align: left
+    color: var(--muted)
+    overflow-wrap: anywhere
+    + .source-note
+      margin-top: 2px
+    a
+      color: inherit
+      border-bottom-color: var(--rule)
+      &:hover
+        color: var(--accent)
+        border-bottom-color: var(--accent)
+
   img
     display: block
     max-width: 100%

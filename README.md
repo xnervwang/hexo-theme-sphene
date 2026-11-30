@@ -250,6 +250,18 @@ Run `hexo clean` after editing the `custom.style` file: Hexo caches the styleshe
 | `noindex: true` | `robots` meta set to `noindex`, no canonical link |
 | `lang` | Interface language of the page |
 
+## Notes at the end of a post
+
+Mark short notes that close a post, such as its own address, where it was reposted from or a copyright line, with the `source-note` class:
+
+```html
+<hr>
+<p class="source-note">本文地址：<a href="https://example.com/post/">https://example.com/post/</a></p>
+<p class="source-note">转载自：<a href="https://example.org/original/">Original title</a></p>
+```
+
+They are set in small sans-serif type in the muted colour, with a faint underline under links that turns to the accent colour on hover. A rule just before the first note is drawn fainter, with more space above it, and consecutive notes sit close together.
+
 ## Pages
 
 | Page | Source file | Front-matter |
