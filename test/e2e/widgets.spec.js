@@ -28,7 +28,8 @@ test.describe('code copy button', () => {
     await button.click();
     await expect(button).toHaveText('已复制');
     await expect(button).toHaveClass(/\bis-done\b/);
-    if (readBack) expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
+    // The Windows clipboard keeps line breaks as CRLF.
+    if (readBack) expect((await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n')).toBe(expected.replace(/\r\n/g, '\n'));
   });
 });
 
