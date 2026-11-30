@@ -1,0 +1,16 @@
+{
+  "name": "hexo-theme-sphene",
+  "version": "0.1.0",
+  "description": "A paper-toned, typography-first Hexo theme.",
+  "keywords": ["hexo", "hexo-theme", "theme", "typography"],
+  "license": "BSD-3-Clause",
+  "author": "Xnerv Wang",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xnervwang/hexo-theme-sphene.git"
+  },
+  "homepage": "https://github.com/xnervwang/hexo-theme-sphene",
+  "engines": {
+    "node": ">=20.19.0"
+  }
+}
