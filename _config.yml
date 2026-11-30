@@ -141,6 +141,8 @@ post:
     numbering: lower-roman
     # Side of the text the table of contents stands on wide screens: right or left; narrow screens fold it above the text.
     position: right
+  # Widest the post and page text grows, e.g. 46rem or 720px; empty lets it fill the space beside the table of contents.
+  text_width:
   # Enlarge the first letter of a post that opens with a paragraph; front-matter `drop_cap: false` turns it off per post.
   drop_cap: true
   meta:

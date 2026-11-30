@@ -135,6 +135,7 @@ hexo.extend.helper.register('sphene_style_overrides', function() {
     ['--paper', cssValue(style.paper)],
     ['--ink', cssValue(style.ink)],
     ['--content-width', cssLength(style.content_width)],
+    ['--measure', cssLength((this.theme.post || {}).text_width)],
     ['--font-serif', cssValue(fonts.serif)],
     ['--font-display', cssValue(fonts.display)],
     ['--font-sans', cssValue(fonts.sans)],

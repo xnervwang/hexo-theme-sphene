@@ -334,7 +334,7 @@
 // those blocks; below $wide the page is a single column whatever they say.
 
 // Inline metadata: title, metadata and text share the left edge, and the
-// text stops at a reading measure, leaving the rest of its columns empty.
+// text fills its columns unless post.text_width caps it.
 .post.meta-inline
   .post-body, .post-copyright, .post-nav, .comments
     grid-column: 1 / 10

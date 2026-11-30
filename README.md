@@ -190,6 +190,7 @@ menu:
 | `post.toc.min_headings` | `2` | Fewer headings than this, no table of contents |
 | `post.toc.numbering` | `lower-roman` | Any CSS `list-style-type` (`decimal`, `upper-alpha`, `cjk-ideographic` ...) or `none` |
 | `post.toc.position` | `right` | `right` or `left` of the text on wide screens; narrow screens fold it above the text either way |
+| `post.text_width` | empty | Widest the post and page text grows, e.g. `46rem` or `720px`; empty fills the space beside the table of contents |
 | `post.drop_cap` | `true` | Enlarged first letter when a post opens with a paragraph |
 | `post.meta.layout` | `inline` | `inline`: date, reading time and counts on one line under the title, tags on the next; `column`: a column left of the text |
 | `post.meta.category`, `date`, `tags` | `true` | |
@@ -205,7 +206,7 @@ menu:
 Without `updated` in the front-matter Hexo uses the file's modification time; set `updated_option: date` in the site's `_config.yml` if file times are not meaningful.
 
 - The `post.meta.*` and `post.reading.*` switches apply to both layouts; the category and the post number stay in the line above the title.
-- With `inline`, the title, the metadata and the text start at the same left edge, and the text stops at about 36 Chinese characters a line (`--measure`, 37rem); the rest of the row stays empty. Standalone pages use the same text column.
+- With `inline`, the title, the metadata and the text start at the same left edge, and the text fills the space up to the table of contents (about 45 Chinese characters a line at the default page width). `post.text_width` caps it, e.g. `40rem`. Standalone pages use the same text column.
 - With `column` and the table of contents on the left, the left column holds the metadata with the table of contents below it.
 - The table of contents stays in view while the post scrolls, and scrolls on its own when it is taller than the window.
 
