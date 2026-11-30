@@ -454,6 +454,7 @@ npm run test:e2e -- --project=chromium-desktop --project=pixel-7
 ```
 
 - `test/site/`: a site of placeholder posts, pages and images, and in `variants.js` the theme options of each build
+- Markdown: hexo-renderer-markdown-it with its footnote, sup, sub and abbr plugins and heading permalinks; the `marked` variant uses hexo-renderer-marked
 - `npm run build`: builds the site once per variant into `test/out/`, copying the theme in with the files `package.json` publishes
 - `npm run test:unit` (`node:test`): option precedence, the merge of site and theme options, section membership, pairing of translations, OpenCC conversion and link rewriting
 - `npm run test:static` (`node:test`, on `test/out/`): warnings of each build, pages of every kind in every language, the markup of each option, `<html lang>`, hreflang, canonical and noindex, verification and analytics tags, search indexes, converted text and code blocks, and every link on the site
