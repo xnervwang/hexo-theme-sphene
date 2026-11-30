@@ -78,3 +78,12 @@ widget:
 footer:
   powered: Powered by %s
   theme: Theme %s
+
+language:
+  label: Language
+  short: EN
+  name: English
+  only:
+    zh-CN: Chinese only
+    zh-TW: Chinese only
+    en: English only
