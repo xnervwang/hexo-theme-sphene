@@ -1,0 +1,8 @@
+node_modules/
+# Written by tools/build.js and the test runs.
+themes/
+out/
+db.json
+e2e/results/
+e2e/report/
+e2e/screenshots/

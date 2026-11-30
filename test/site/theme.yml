@@ -1,0 +1,45 @@
+# Theme options of the test site, as a site would write them in
+# _config.sphene.yml. Every variant in variants.js starts from these.
+
+# The site has one icon file, so every icon option names it.
+favicon:
+  ico:
+  png32: /favicon.png
+  png16: /favicon.png
+  apple_touch_icon: /favicon.png
+
+menu:
+  home: /
+  tech: {section: tech}
+  life: {section: life}
+  tags: /tags/
+  archives: /archives/
+  about: /about/
+
+i18n:
+  enable: true
+  languages: [zh-CN, zh-TW, en]
+  default: zh-CN
+
+sections:
+  default: tech
+  items:
+    - key: tech
+      label: {zh-CN: 技术, en: Tech}
+      categories: [编程, 数据库]
+    - key: life
+      label: {zh-CN: 生活, en: Life}
+      path: /life/
+      categories: [旅行, 摄影]
+      list:
+        thumbnail: true
+      post:
+        toc: {enable: false}
+
+index:
+  per_page: 5
+
+footer:
+  since: 2020
+  social:
+    Example: https://example.com/

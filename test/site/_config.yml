@@ -1,0 +1,53 @@
+# Hexo configuration of the test site. tools/build.js reads this file, sets
+# root, url and public_dir for each variant and adds the theme options from
+# theme.yml as theme_config, so this file never names a variant.
+
+title: Sphene Test Site
+subtitle: A synthetic site<br>for the theme's tests
+description: Placeholder posts that exercise every part of the theme.
+author: Test Author
+language: zh-CN
+# A fixed zone keeps dates and year archives the same on every runner.
+timezone: UTC
+
+url: https://example.com
+root: /
+permalink: :title/
+
+source_dir: site/source
+public_dir: out/default
+tag_dir: tags
+archive_dir: archives
+category_dir: categories
+
+default_layout: post
+post_asset_folder: true
+relative_link: false
+future: true
+updated_option: date
+
+# Relative image paths in a post point into its asset folder.
+marked:
+  postAsset: true
+
+syntax_highlighter: highlight.js
+highlight:
+  line_number: true
+  auto_detect: false
+
+per_page: 5
+pagination_dir: page
+
+theme: sphene
+
+search:
+  path: search.xml
+  field: post
+  format: html
+
+sitemap:
+  path: sitemap.xml
+
+feed:
+  type: atom
+  path: atom.xml
