@@ -1,0 +1,30 @@
+menu:
+  home: Posts
+  archives: Archives
+  about: About
+
+title:
+  archive: Archives
+  category: Category
+  tag: Tag
+  page: Page %d
+
+date:
+  long: MMM D, YYYY
+  short: MM · DD
+  year: YYYY
+  month: MMMM YYYY
+
+list:
+  count:
+    zero: No posts yet
+    one: "%d post"
+    other: "%d posts"
+
+pagination:
+  newer: ← Newer
+  older: Older →
+
+footer:
+  powered: Powered by %s
+  theme: Theme %s

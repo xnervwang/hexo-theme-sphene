@@ -1,0 +1,43 @@
+<meta name="description" content="{{ sphene_description() | e }}">
+{%- set keywords = page.keywords or config.keywords %}
+{%- if keywords %}
+<meta name="keywords" content="{{ (keywords.join(', ') if keywords.join else keywords) | e }}">
+{%- endif %}
+{%- if page.noindex or sphene_is_404() %}
+<meta name="robots" content="noindex">
+{%- else %}
+<link rel="canonical" href="{{ sphene_canonical() }}">
+{%- endif %}
+{%- if theme.favicon.ico %}
+<link rel="icon" href="{{ url_for(theme.favicon.ico) }}" sizes="any">
+{%- endif %}
+{%- if theme.favicon.png32 %}
+<link rel="icon" type="image/png" sizes="32x32" href="{{ url_for(theme.favicon.png32) }}">
+{%- endif %}
+{%- if theme.favicon.png16 %}
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for(theme.favicon.png16) }}">
+{%- endif %}
+{%- if theme.favicon.apple_touch_icon %}
+<link rel="apple-touch-icon" href="{{ url_for(theme.favicon.apple_touch_icon) }}">
+{%- endif %}
+{%- if theme.google_site_verification %}
+<meta name="google-site-verification" content="{{ theme.google_site_verification | e }}">
+{%- endif %}
+{%- if config.feed %}
+{{ feed_tag() }}
+{%- endif %}
+{%- if theme.fonts.web %}
+{%- set fonts = sphene_fonts() %}
+<link rel="preconnect" href="{{ fonts.origin | e }}">
+{%- if fonts.files_origin %}
+<link rel="preconnect" href="{{ fonts.files_origin }}" crossorigin>
+{%- endif %}
+{#- Loaded as a non-blocking stylesheet: an unreachable font service only costs the typefaces, not the first render. #}
+<link rel="stylesheet" href="{{ fonts.url | e }}" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="{{ fonts.url | e }}"></noscript>
+{%- endif %}
+<link rel="stylesheet" href="{{ url_for('css/sphene.css') }}">
+{%- if theme.baidu_analytics %}
+<script>var _hmt = _hmt || [];</script>
+<script src="https://hm.baidu.com/hm.js?{{ theme.baidu_analytics | e }}" async></script>
+{%- endif %}

@@ -1,0 +1,25 @@
+{#- Expects `index_posts`: the posts to list, newest first. #}
+<div class="post-index">
+{%- for group in sphene_group_by_year(index_posts) %}
+<section class="year-group">
+  <h2 class="year-label">{{ group.year }}</h2>
+  <ul class="entries">
+    {%- for post in group.posts %}
+    {%- set category = sphene_leaf_category(post) %}
+    <li class="entry">
+      <span class="entry-no">{{ sphene_post_no(post) }}</span>
+      <div class="entry-main">
+        <h3 class="entry-title"><a href="{{ url_for(post.path) }}">{{ (post.title or post.slug) | e }}</a></h3>
+        {%- set summary = sphene_summary(post) %}
+        {%- if summary %}
+        <p class="entry-summary">{{ summary | e }}</p>
+        {%- endif %}
+      </div>
+      <span class="entry-category">{% if category %}<a href="{{ url_for(category.path) }}">{{ category.name | e }}</a>{% endif %}</span>
+      <time class="entry-date" datetime="{{ date_xml(post.date) }}">{{ date(post.date, __('date.short')) }}</time>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
+{%- endfor %}
+</div>

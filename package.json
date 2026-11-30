@@ -10,6 +10,21 @@
     "url": "git+https://github.com/xnervwang/hexo-theme-sphene.git"
   },
   "homepage": "https://github.com/xnervwang/hexo-theme-sphene",
+  "files": [
+    "_config.yml",
+    "languages/",
+    "layout/",
+    "scripts/",
+    "source/",
+    "LICENSE",
+    "README.md"
+  ],
+  "dependencies": {
+    "hexo-renderer-stylus": "^3.0.1"
+  },
+  "peerDependencies": {
+    "hexo": ">=8.0.0"
+  },
   "engines": {
     "node": ">=20.19.0"
   }

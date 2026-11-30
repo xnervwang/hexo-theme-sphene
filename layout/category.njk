@@ -1,0 +1,16 @@
+{% extends '_layout.njk' %}
+
+{% block title %}{{ page.category | e }} · {{ __('title.category') }}{% if page.current > 1 %} · {{ __('title.page', page.current) }}{% endif %} | {{ config.title | e }}{% endblock %}
+
+{% block content %}
+<header class="list-head">
+  <div>
+    <p class="list-kicker">{{ __('title.category') }}</p>
+    <h1 class="list-title">{{ page.category | e }}</h1>
+  </div>
+  <p class="list-count">{{ _p('list.count', sphene_list_count()) }}</p>
+</header>
+{%- set index_posts = page.posts %}
+{% include '_partials/post-index.njk' %}
+{% include '_partials/pagination.njk' %}
+{% endblock %}

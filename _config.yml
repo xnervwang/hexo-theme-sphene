@@ -1,0 +1,43 @@
+# Sphene theme configuration.
+# Override any key in the site's _config.sphene.yml instead of editing this file.
+
+# Header logo image, a path under the site root; empty shows no logo.
+logo:
+
+# Header navigation as `label key under menu in languages/*.yml: path`; a menu in _config.sphene.yml replaces this one.
+menu:
+  home: /
+  categories: /categories/
+  archives: /archives/
+  about: /about/
+
+# Posts per home page; replaces index_generator.per_page of the site.
+per_page: 10
+
+fonts:
+  # Load Noto Serif SC, Cormorant Garamond and Inter from a web font service; false uses installed fonts only.
+  web: true
+  # Base URL of a Google Fonts compatible CSS service.
+  host: https://fonts.googleapis.com
+
+favicon:
+  # Multi-size icon file for legacy browsers.
+  ico: /favicon.ico
+  # 32x32 PNG icon.
+  png32: /favicon-32x32.png
+  # 16x16 PNG icon.
+  png16: /favicon-16x16.png
+  # Icon used by iOS home screen bookmarks.
+  apple_touch_icon: /favicon.png
+
+# Google Search Console token for the google-site-verification meta tag; empty omits it.
+google_site_verification:
+
+# Baidu Tongji site ID; empty omits the tracking code.
+baidu_analytics:
+
+footer:
+  # First year shown in the copyright line; empty shows only the current year.
+  since:
+  # Show the "Powered by Hexo" credit.
+  powered: true

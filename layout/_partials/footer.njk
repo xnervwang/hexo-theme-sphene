@@ -1,0 +1,8 @@
+{%- set year = sphene_year() %}
+{%- set since = theme.footer.since %}
+<footer class="site-footer">
+  <p class="copyright">© {% if since and since != year %}{{ since }}–{% endif %}{{ year }} {{ config.author | e }}</p>
+  {%- if theme.footer.powered %}
+  <p class="powered">{{ __('footer.powered', '<a href="https://hexo.io/">Hexo</a>') }}<span class="sep">·</span>{{ __('footer.theme', '<a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a>') }}</p>
+  {%- endif %}
+</footer>

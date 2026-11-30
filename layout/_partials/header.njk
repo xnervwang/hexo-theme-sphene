@@ -1,0 +1,23 @@
+<header class="site-header">
+  <div class="brand">
+    {%- if theme.logo %}
+    <a class="brand-logo" href="{{ url_for('/') }}" tabindex="-1" aria-hidden="true"><img src="{{ url_for(theme.logo) }}" alt="" width="58" height="58"></a>
+    {%- endif %}
+    <div class="brand-text">
+      {%- if is_home() %}
+      <h1 class="brand-title"><a href="{{ url_for('/') }}">{{ config.title | e }}</a></h1>
+      {%- else %}
+      <p class="brand-title"><a href="{{ url_for('/') }}">{{ config.title | e }}</a></p>
+      {%- endif %}
+      {%- set subtitle = sphene_plain(config.subtitle) %}
+      {%- if subtitle %}
+      <p class="brand-subtitle">{{ subtitle | e }}</p>
+      {%- endif %}
+    </div>
+  </div>
+  <nav class="site-nav">
+    {%- for item in sphene_menu() %}
+    <a href="{{ item.href }}"{% if item.active %} class="active"{% endif %}>{{ item.label | e }}</a>
+    {%- endfor %}
+  </nav>
+</header>

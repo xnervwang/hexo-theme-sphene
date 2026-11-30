@@ -1,0 +1,156 @@
+.list-head
+  display: flex
+  flex-wrap: wrap
+  align-items: flex-end
+  justify-content: space-between
+  gap: 8px 24px
+  padding: 40px 0 14px
+  border-bottom: 1px solid var(--ink)
+  + .post-index .year-group:first-child .year-label
+    padding-top: 22px
+
+.list-kicker
+  margin: 0 0 10px
+  font-family: var(--font-sans)
+  font-size: 12px
+  font-weight: 600
+  letter-spacing: .2em
+  text-transform: uppercase
+  color: var(--accent)
+
+.list-title
+  margin: 0
+  font-size: 44px
+  font-weight: 900
+  line-height: 1.2
+  overflow-wrap: break-word
+  +narrow-down()
+    font-size: 30px
+
+.list-count
+  margin: 0
+  font-family: var(--font-sans)
+  font-size: 12.5px
+  letter-spacing: .06em
+  color: var(--muted)
+
+.year-label
+  margin: 0
+  padding: 26px 0 6px
+  border-bottom: 1px solid var(--ink)
+  font-family: var(--font-display)
+  font-size: 40px
+  font-weight: 500
+  line-height: 1.2
+  color: var(--muted)
+  +narrow-down()
+    padding-top: 20px
+    font-size: 32px
+
+.year-group:first-child .year-label
+  padding-top: 30px
+
+.entries
+  margin: 0
+  padding: 0
+  list-style: none
+
+.entry
+  display: grid
+  grid-template-columns: repeat(12, minmax(0, 1fr))
+  column-gap: 24px
+  align-items: baseline
+  padding: 20px 0 22px
+  border-bottom: 1px solid var(--rule)
+  +narrow-down()
+    grid-template-columns: 2.6em minmax(0, 1fr) auto
+    column-gap: 12px
+    row-gap: 6px
+    padding: 16px 0 18px
+
+.entry-no
+  grid-column: 1 / 2
+  font-family: var(--font-display)
+  font-weight: 600
+  font-size: 34px
+  line-height: 1
+  color: var(--accent)
+  +narrow-down()
+    grid-row: 1 / span 2
+    font-size: 26px
+
+.entry-main
+  grid-column: 2 / 9
+  min-width: 0
+  +narrow-down()
+    grid-column: 2 / 4
+
+.entry-title
+  margin: 0
+  font-size: 23px
+  font-weight: 600
+  line-height: 1.45
+  overflow-wrap: break-word
+  +narrow-down()
+    font-size: 18px
+
+.entry-summary
+  margin: 8px 0 0
+  font-size: 14.5px
+  line-height: 1.8
+  color: var(--summary)
+  display: -webkit-box
+  -webkit-line-clamp: 1
+  -webkit-box-orient: vertical
+  overflow: hidden
+  +narrow-down()
+    font-size: 13.5px
+    -webkit-line-clamp: 2
+
+.entry-category
+  grid-column: 9 / 11
+  font-family: var(--font-sans)
+  font-size: 12.5px
+  letter-spacing: .06em
+  color: var(--ink-soft)
+  +narrow-down()
+    grid-column: 2 / 3
+    grid-row: 2
+
+.entry-date
+  grid-column: 11 / 13
+  text-align: right
+  white-space: nowrap
+  font-family: var(--font-display)
+  font-size: 19px
+  color: var(--muted)
+  +narrow-down()
+    grid-column: 3 / 4
+    grid-row: 2
+    font-size: 16px
+
+.pagination
+  display: flex
+  flex-wrap: wrap
+  justify-content: center
+  align-items: baseline
+  gap: 8px 20px
+  padding: 40px 0 0
+  font-family: var(--font-display)
+  font-size: 20px
+  color: var(--muted)
+  .page-number
+    min-width: 1.2em
+    text-align: center
+    padding-bottom: 2px
+    border-bottom: 1px solid transparent
+  .current
+    color: var(--accent)
+    border-bottom-color: var(--accent)
+  .extend
+    font-family: var(--font-sans)
+    font-size: 13px
+    letter-spacing: .12em
+    color: var(--ink)
+  .space
+    color: var(--rule)

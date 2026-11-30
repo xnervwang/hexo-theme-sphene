@@ -1,0 +1,30 @@
+menu:
+  home: 文章
+  archives: 归档
+  about: 关于
+
+title:
+  archive: 归档
+  category: 分类
+  tag: 标签
+  page: 第 %d 页
+
+date:
+  long: YYYY 年 M 月 D 日
+  short: MM · DD
+  year: YYYY 年
+  month: YYYY 年 M 月
+
+list:
+  count:
+    zero: 暂无文章
+    one: 共 %d 篇
+    other: 共 %d 篇
+
+pagination:
+  newer: ← 较新
+  older: 较旧 →
+
+footer:
+  powered: 由 %s 驱动
+  theme: 主题 %s

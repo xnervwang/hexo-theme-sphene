@@ -1,0 +1,5 @@
+{%- if page.total > 1 %}
+<nav class="pagination">
+  {{ paginator({ prev_text: __('pagination.newer'), next_text: __('pagination.older'), mid_size: 1, end_size: 1 }) }}
+</nav>
+{%- endif %}
