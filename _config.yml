@@ -106,8 +106,8 @@ thumbnail:
   ratio: 4/3
   # Width of a right or left thumbnail on wide screens; narrow screens use 70% of it.
   size: 96px
-  # right or left of the title and summary, or card: above the row, across the title column.
-  position: right
+  # left: between the number and the title; right: after the title and summary; card: above the row, across the title column.
+  position: left
 
 # ---------------------------------------------------------------
 # Page of all tags

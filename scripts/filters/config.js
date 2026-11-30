@@ -12,7 +12,7 @@ const CHOICES = [
   [['post', 'toc', 'position'], ['right', 'left']],
   [['style', 'texture'], ['dots', 'none']],
   [['tags_page', 'style'], tagsPage.STYLES],
-  [['thumbnail', 'position'], ['right', 'left', 'card']]
+  [['thumbnail', 'position'], ['left', 'right', 'card']]
 ];
 
 const THUMBNAIL_SOURCES = ['front_matter', 'first_image'];

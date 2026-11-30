@@ -152,7 +152,7 @@ menu:
 | `thumbnail.placeholder` | empty | Image for posts with none; empty shows no thumbnail for them |
 | `thumbnail.ratio` | `4/3` | Width to height, e.g. `16/9`, `4:3` or `1`; the image is cropped to fill it |
 | `thumbnail.size` | `96px` | Width of `right` and `left` thumbnails; narrow screens use 70% of it |
-| `thumbnail.position` | `right` | `right` or `left` of the title and summary, or `card`: above the row, as wide as the title column |
+| `thumbnail.position` | `left` | `left`: between the number and the title; `right`: after the title and summary; `card`: above the row, as wide as the title column |
 
 - Without `sections.items` the theme behaves as if this part did not exist: no section pages, no section names in lists, no thumbnails unless `post_list.thumbnail` is on.
 - A post belongs to the section named by its front-matter `section`; else to the first of its categories, in front-matter order, that a section lists; else to `sections.default`.

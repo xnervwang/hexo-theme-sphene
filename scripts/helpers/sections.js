@@ -6,7 +6,7 @@ const sections = require('../lib/sections');
 
 const ABSOLUTE_URL = /^(?:[a-z][a-z0-9+.-]*:)?\/\//i;
 const FIRST_IMAGE = /<img\b[^>]*?\ssrc=["']([^"']+)["']/i;
-const POSITIONS = ['right', 'left', 'card'];
+const POSITIONS = ['left', 'right', 'card'];
 
 function view(ctx, section) {
   return {
