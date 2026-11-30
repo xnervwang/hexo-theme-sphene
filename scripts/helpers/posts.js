@@ -10,8 +10,21 @@ function toArray(list) {
   return typeof list[Symbol.iterator] === 'function' ? Array.from(list) : [];
 }
 
-function collator(ctx) {
-  return new Intl.Collator(ctx.page.lang || undefined, { numeric: true, sensitivity: 'base' });
+// The zh collation orders Han names by pinyin but puts all of them before
+// Latin ones; names starting with Latin letters, digits or symbols go first.
+const CJK_START = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+
+function nameOrder(ctx) {
+  const collator = new Intl.Collator(ctx.page.lang || undefined, { numeric: true, sensitivity: 'base' });
+  const group = name => (CJK_START.test(name) ? 1 : 0);
+  return (a, b) => group(a) - group(b) || collator.compare(a, b);
+}
+
+// The same zone the date helper formats in, so that a post grouped under a
+// year never shows a date from another year.
+function zoned(ctx, date) {
+  const m = ctx.moment(date);
+  return ctx.config.timezone ? m.tz(ctx.config.timezone) : m;
 }
 
 // Numbers run from 01 for the oldest post across the whole site, so they do not
@@ -37,10 +50,14 @@ hexo.extend.helper.register('sphene_post_no', function(post) {
   return n ? String(n).padStart(width, '0') : '';
 });
 
-hexo.extend.helper.register('sphene_group_by_year', posts => {
+// Year archive pages already carry the year as their title, so a single
+// group there gets no heading of its own.
+hexo.extend.helper.register('sphene_group_by_year', function(posts) {
+  const list = toArray(posts);
+  if (this.page.year) return [{ year: null, posts: list }];
   const groups = [];
-  for (const post of toArray(posts)) {
-    const year = post.date.year();
+  for (const post of list) {
+    const year = zoned(this, post.date).year();
     const last = groups[groups.length - 1];
     if (last && last.year === year) last.posts.push(post);
     else groups.push({ year, posts: [post] });
@@ -59,6 +76,8 @@ hexo.extend.helper.register('sphene_leaf_category', post => {
   return categories.length ? categories[categories.length - 1] : null;
 });
 
+// Year and month archives are counted with the machine's local time, the way
+// hexo-generator-archive assigns posts to those pages.
 hexo.extend.helper.register('sphene_list_count', function() {
   const { page, site } = this;
   if (page.category) {
@@ -79,16 +98,21 @@ hexo.extend.helper.register('sphene_list_count', function() {
 hexo.extend.helper.register('sphene_archive_label', function() {
   const { year, month } = this.page;
   if (!year) return '';
-  return this.date(new Date(year, (month || 1) - 1, 1), this.__(month ? 'date.month' : 'date.year'));
+  // Helpers reach moment as a bound function without its static methods, so
+  // the first day is built in local time and then moved to the site zone
+  // keeping its wall-clock time.
+  const start = this.moment([year, (month || 1) - 1, 1]);
+  if (this.config.timezone) start.tz(this.config.timezone, true);
+  return this.date(start, this.__(month ? 'date.month' : 'date.year'));
 });
 
 hexo.extend.helper.register('sphene_tags', function() {
-  const compare = collator(this);
-  return toArray(this.site.tags).filter(tag => tag.length).sort((a, b) => compare.compare(a.name, b.name));
+  const order = nameOrder(this);
+  return toArray(this.site.tags).filter(tag => tag.length).sort((a, b) => order(a.name, b.name));
 });
 
 hexo.extend.helper.register('sphene_category_rows', function() {
-  const compare = collator(this);
+  const order = nameOrder(this);
   const categories = toArray(this.site.categories).filter(c => c.length);
   const children = new Map();
   for (const category of categories) {
@@ -99,7 +123,7 @@ hexo.extend.helper.register('sphene_category_rows', function() {
   const known = new Set(categories.map(c => c._id));
   const rows = [];
   const walk = (parent, depth) => {
-    const list = (children.get(parent) || []).sort((a, b) => compare.compare(a.name, b.name));
+    const list = (children.get(parent) || []).sort((a, b) => order(a.name, b.name));
     for (const category of list) {
       rows.push({ name: category.name, path: category.path, count: category.length, depth });
       walk(category._id, depth + 1);
@@ -123,4 +147,9 @@ hexo.extend.helper.register('sphene_toc', function(post) {
     max_depth: options.max_depth || 3
   });
   return (html.match(/<li /g) || []).length >= 2 ? html : '';
+});
+
+// ISO 8601 with the offset of the zone the dates are shown in.
+hexo.extend.helper.register('sphene_datetime', function(date) {
+  return zoned(this, date).locale('en').format('YYYY-MM-DDTHH:mm:ssZ');
 });

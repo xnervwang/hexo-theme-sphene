@@ -12,12 +12,12 @@
     {%- if category %}<a href="{{ url_for(category.path) }}">{{ category.name | e }}</a><span class="sep" aria-hidden="true">·</span>{% endif -%}
     {{ __('post.number', sphene_post_no(page)) }}
   </p>
-  <h1 class="post-title">{{ page.title | e }}</h1>
+  <h1 class="post-title{% if page.hidden_title %} visually-hidden{% endif %}">{{ page.title | e }}</h1>
   <aside class="post-meta">
     <dl>
       <div class="meta-item">
         <dt>{{ __('post.date') }}</dt>
-        <dd><time datetime="{{ date_xml(page.date) }}">{{ date(page.date, __('date.long')) }}</time></dd>
+        <dd><time datetime="{{ sphene_datetime(page.date) }}">{{ date(page.date, __('date.long')) }}</time></dd>
       </div>
       {%- if tags.length %}
       <div class="meta-item">

@@ -2,7 +2,9 @@
 <div class="post-index">
 {%- for group in sphene_group_by_year(index_posts) %}
 <section class="year-group">
+  {%- if group.year %}
   <h2 class="year-label">{{ group.year }}</h2>
+  {%- endif %}
   <ul class="entries">
     {%- for post in group.posts %}
     {%- set category = sphene_leaf_category(post) %}
@@ -16,7 +18,7 @@
         {%- endif %}
       </div>
       <span class="entry-category">{% if category %}<a href="{{ url_for(category.path) }}">{{ category.name | e }}</a>{% endif %}</span>
-      <time class="entry-date" datetime="{{ date_xml(post.date) }}">{{ date(post.date, __('date.short')) }}</time>
+      <time class="entry-date" datetime="{{ sphene_datetime(post.date) }}">{{ date(post.date, __('date.short')) }}</time>
     </li>
     {%- endfor %}
   </ul>
