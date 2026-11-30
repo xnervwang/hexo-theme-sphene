@@ -23,12 +23,12 @@ date:
   month: YYYY 年 M 月
 
 post:
-  number: NO. %s
-  date: DATE
-  updated: UPDATED
+  number: No. %s
+  date: 发表于
+  updated: 更新于
   updated_on: 更新于 %s
-  tags: TAGS
-  reading: READING
+  tags: 标签
+  reading: 阅读时长
   minutes: 约 %d 分钟
   cjk: "%s 字"
   words: "%s 词"
@@ -43,15 +43,15 @@ list:
     other: 共 %d 篇
 
 pagination:
-  newer: ← 较新
-  older: 较旧 →
+  newer: ← 上一页
+  older: 下一页 →
 
 search:
   placeholder: 搜索文章
-  loading: 正在载入索引…
+  loading: 加载中…
   empty: 没有找到相关文章
-  hits: 找到 %s 篇
-  failed: 索引载入失败
+  hits: 找到 %s 篇文章
+  failed: 搜索数据加载失败
   close: 关闭
 
 code:
@@ -64,9 +64,9 @@ not_found:
   home: 回到首页
 
 copyright:
-  author: AUTHOR
-  link: LINK
-  license: LICENSE
+  author: 作者
+  link: 本文链接
+  license: 许可协议
 
 comments:
   title: 评论

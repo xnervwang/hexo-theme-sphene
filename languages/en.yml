@@ -23,12 +23,12 @@ date:
   month: MMMM YYYY
 
 post:
-  number: NO. %s
-  date: DATE
-  updated: UPDATED
+  number: No. %s
+  date: Published
+  updated: Updated
   updated_on: Updated %s
-  tags: TAGS
-  reading: READING
+  tags: Tags
+  reading: Reading time
   minutes: "%d min read"
   cjk: "%s CJK characters"
   words: "%s words"
@@ -43,14 +43,14 @@ list:
     other: "%d posts"
 
 pagination:
-  newer: ← Newer
-  older: Older →
+  newer: ← Newer posts
+  older: Older posts →
 
 search:
   placeholder: Search posts
-  loading: Loading the index…
+  loading: Loading…
   empty: No matching posts
-  hits: "%s results"
+  hits: "Results: %s"
   failed: Could not load the search index
   close: Close
 
@@ -61,12 +61,12 @@ code:
 
 not_found:
   message: The page you are looking for does not exist. It may have been moved or removed.
-  home: Back to the front page
+  home: Back to the home page
 
 copyright:
-  author: AUTHOR
-  link: LINK
-  license: LICENSE
+  author: Author
+  link: Link
+  license: Licence
 
 comments:
   title: Comments
