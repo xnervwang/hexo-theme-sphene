@@ -54,6 +54,9 @@ search: true
 # Add a copy button to code blocks.
 copy_button: true
 
+# MathJax script, loaded only on pages whose front-matter has `mathjax: true`.
+mathjax: https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
+
 footer:
   # First year shown in the copyright line; empty shows only the current year.
   since:

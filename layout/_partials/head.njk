@@ -37,6 +37,10 @@
 <noscript><link rel="stylesheet" href="{{ fonts.url | e }}"></noscript>
 {%- endif %}
 <link rel="stylesheet" href="{{ url_for('css/sphene.css') }}">
+{%- if page.mathjax and theme.mathjax %}
+<script>window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };</script>
+<script src="{{ theme.mathjax }}" async></script>
+{%- endif %}
 {%- if theme.baidu_analytics %}
 <script>var _hmt = _hmt || [];</script>
 <script src="https://hm.baidu.com/hm.js?{{ theme.baidu_analytics | e }}" async></script>
