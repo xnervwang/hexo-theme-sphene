@@ -14,7 +14,7 @@ A paper-toned, typography-first theme for [Hexo](https://hexo.io/).
 
 ## Requirements
 
-- Hexo 8 and Node.js 20.19 or later
+- Hexo 8 and Node.js 20.19 or a later 20.x, or 22.12 or later
 - Templates use the Nunjucks renderer built into Hexo; nothing to install
 - Styles need [hexo-renderer-stylus](https://github.com/hexojs/hexo-renderer-stylus) 3 or later
 - Converting a language's text with OpenCC (`i18n.convert`) needs [opencc-js](https://github.com/nk2028/opencc-js) 1.4 or later in the site: `npm install opencc-js`
