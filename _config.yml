@@ -179,7 +179,7 @@ style:
   paper:
   # Text colour; empty keeps #1f1b18.
   ink:
-  # Widest the page content grows, e.g. 1320px; the post text column is about half of it.
+  # Widest the page content grows, e.g. 1120px; the post text column is about half of it.
   content_width:
 
 # ---------------------------------------------------------------

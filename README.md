@@ -147,7 +147,7 @@ Without `updated` in the front-matter Hexo uses the file's modification time; se
 | `fonts.families` | Cormorant Garamond, Inter, Noto Serif SC | Google Fonts family specs; replaced whole by the site's list |
 | `fonts.serif`, `display`, `sans`, `mono` | empty | CSS `font-family` values for body text, title and numbers, labels, code |
 | `style.accent`, `paper`, `ink` | `#c0261c`, `#f5f0e6`, `#1f1b18` | Accent, background and text colours |
-| `style.content_width` | `1320px` | Widest the page grows; a number means pixels |
+| `style.content_width` | `1120px` | Widest the page grows; a number means pixels |
 
 The values become CSS custom properties (`--accent`, `--paper`, `--ink`, `--content-width`, `--font-serif` ...) in a `<style>` element after the theme stylesheet. Values containing `;`, `{`, `}`, `<`, `>`, `\` or `/*` are ignored.
 
