@@ -5,13 +5,16 @@ A paper-toned, typography-first theme for [Hexo](https://hexo.io/).
 - Year-grouped, numbered post index on the home, archive, category and tag pages
 - Post pages with a metadata column, a drop cap and a table of contents that follows the reader
 - Local search, code copy buttons, MathJax on demand
+- Open Graph tags, site verification, Baidu Tongji, Google Analytics 4, Umami, Plausible and giscus, all off until configured
+- Back-to-top button, reading progress bar and click-to-enlarge images, written without libraries
+- Site files for extra `<head>` markup, markup before `</body>` and extra styles, kept out of the theme
 - Chinese and English interface text
 
 ## Requirements
 
 - Hexo 8 and Node.js 20.19 or later
 - Templates use the Nunjucks renderer built into Hexo; nothing to install
-- Styles need [hexo-renderer-stylus](https://github.com/hexojs/hexo-renderer-stylus)
+- Styles need [hexo-renderer-stylus](https://github.com/hexojs/hexo-renderer-stylus) 3 or later
 
 ## Install
 
@@ -38,26 +41,184 @@ theme: sphene
 
 ## Configure
 
-Put overrides in `_config.sphene.yml` at the site root. Every option is listed, with a comment, in [`_config.yml`](_config.yml).
+Put overrides in `_config.sphene.yml` at the site root; do not edit the theme's [`_config.yml`](_config.yml), which lists every option with a comment.
+
+How the two files combine:
+
+- Hexo merges the site file into the theme defaults key by key, so a site sets only the keys it changes.
+- Hexo merges lists by appending, which would keep every default item. Sphene therefore takes `menu`, `fonts.families` and `footer.social` from the site file whole whenever the site sets them.
+- An empty value (`key:`) overrides the default with nothing, which turns that option off; to keep a default, leave the key out.
+- `theme_config` in the site's `_config.yml` works the same way and wins over `_config.sphene.yml`.
+
+```yaml
+# _config.sphene.yml
+logo:
+  image: /images/logo.png
+menu:
+  home: /
+  archives: /archives/
+  github:
+    url: https://github.com/you
+    label: GitHub
+post:
+  toc:
+    max_depth: 4
+analytics:
+  google: G-XXXXXXXXXX
+```
+
+## Options
+
+### Site identity
 
 | Option | Default | Notes |
 |---|---|---|
-| `logo` | empty | Image shown left of the site title |
-| `menu` | home, categories, archives, about | A `menu` in `_config.sphene.yml` replaces the whole list, so it also sets the order |
-| `per_page` | `10` | Posts per home page; replaces `index_generator.per_page` |
+| `logo.image` | empty | Image left of the site title |
+| `logo.width`, `logo.height` | `58`, `58` | Pixels on wide screens; narrow screens use about 70% |
+| `subtitle.display` | `all` | `all`, `home` or `none`; the text is `subtitle` from the site's `_config.yml` |
+| `subtitle.line_breaks` | `false` | `true` keeps each `<br>` in the subtitle as a line break |
+| `favicon.ico`, `png32`, `png16`, `apple_touch_icon` | files at the site root | `favicon.ico`, `favicon-32x32.png`, `favicon-16x16.png`, `favicon.png` |
+| `favicon.svg`, `favicon.manifest` | empty | SVG icon and web app manifest |
+| `theme_color` | `#f5f0e6` | Mobile browser toolbar colour |
+
+### Navigation
+
+| Option | Default | Notes |
+|---|---|---|
+| `menu` | home, categories, archives, about | `key: path` or `key: {url, label, new_tab}`; replaced whole by the site's menu, so it also sets the order |
+
+- A label comes from `label`, then `menu.<key>` in the language files, then the key itself; `label` may be a map such as `{zh-CN: 项目, en: Projects}`.
+- Absolute URLs open in a new tab unless `new_tab: false`; an entry set to `false` is left out.
+
+### Post lists
+
+These apply to the home page and to the archive, category and tag pages.
+
+| Option | Default | Notes |
+|---|---|---|
+| `index.per_page` | `10` | Posts per home page; replaces `index_generator.per_page`; empty keeps the site's value |
+| `post_list.summary` | `auto` | `auto` (description, then excerpt, then text), `description`, `excerpt`, `content` or `none` |
+| `post_list.summary_length` | `120` | Characters before the ellipsis |
+| `post_list.group_by_year` | `true` | `false` lists posts without year headings and puts the year in each date |
+| `post_list.category`, `post_list.date` | `true`, `true` | A hidden column gives its space to the title or the category |
+| `numbering.enable` | `true` | Post numbers in lists, above post titles and in the previous and next links |
+| `numbering.from` | `oldest` | `oldest` or `newest` gets number 01 |
+
+### Post pages
+
+| Option | Default | Notes |
+|---|---|---|
+| `post.toc.enable` | `true` | |
+| `post.toc.max_depth` | `3` | Deepest heading level listed |
+| `post.toc.min_headings` | `2` | Fewer headings than this, no table of contents |
+| `post.toc.numbering` | `lower-roman` | Any CSS `list-style-type` (`decimal`, `upper-alpha`, `cjk-ideographic` ...) or `none` |
+| `post.drop_cap` | `true` | Enlarged first letter when a post opens with a paragraph |
+| `post.meta.category`, `date`, `tags` | `true` | |
+| `post.meta.updated` | `false` | Shown only when `updated` falls on a later day than `date`; also controls `article:modified_time` |
+| `post.reading.enable`, `counts` | `true`, `true` | Reading time, and the character and word counts under it |
+| `post.reading.cjk_per_minute`, `words_per_minute` | `300`, `200` | Reading speeds for CJK characters and for words in other scripts |
+| `post.nav` | `true` | Previous and next post links |
+| `post.copyright.enable` | `false` | Licence notice under each post |
+| `post.copyright.license`, `license_url` | CC BY-NC-SA 4.0 | |
+| `post.copyright.author` | empty | Empty uses `author` from `_config.yml`; `false` leaves the line out |
+| `post.copyright.link` | `true` | The post's own address |
+
+Without `updated` in the front-matter Hexo uses the file's modification time; set `updated_option: date` in the site's `_config.yml` if file times are not meaningful.
+
+### Code, math and search
+
+| Option | Default | Notes |
+|---|---|---|
+| `code.copy_button` | `true` | |
+| `code.wrap` | `false` | Wrap long lines; line numbers are then drawn in front of each line |
+| `mathjax.enable` | `true` | Loaded only where front-matter has `mathjax: true` |
+| `mathjax.src` | MathJax 3.2.2 on jsDelivr | A MathJax 3 component such as `tex-mml-chtml.js`, e.g. on a mirror |
+| `mathjax.every_page` | `false` | Load on every post and page |
+| `search.enable` | `true` | Needs hexo-generator-searchdb |
+| `search.hotkey` | `true` | `/` and Ctrl+K or Cmd+K open the dialog |
+| `search.max_results` | `30` | |
+
+### Typography and colour
+
+| Option | Default | Notes |
+|---|---|---|
 | `fonts.web` | `true` | `false` keeps to fonts installed on the reader's device |
 | `fonts.host` | `https://fonts.googleapis.com` | Any service that answers Google Fonts `css2` URLs |
-| `favicon.*` | files at the site root | `favicon.ico`, `favicon-32x32.png`, `favicon-16x16.png`, `favicon.png` (Apple touch icon) |
-| `google_site_verification` | empty | Content of the `google-site-verification` meta tag |
-| `baidu_analytics` | empty | Baidu Tongji site ID |
-| `toc.enable`, `toc.max_depth` | `true`, `3` | Front-matter `toc: false` turns it off for one post |
-| `reading.*` | `300`, `200` | CJK characters and other words read per minute |
-| `search` | `true` | Needs hexo-generator-searchdb |
-| `copy_button` | `true` | |
-| `mathjax` | MathJax 3 on jsDelivr | Loaded only where front-matter has `mathjax: true` |
-| `footer.since`, `footer.powered` | empty, `true` | |
+| `fonts.families` | Cormorant Garamond, Inter, Noto Serif SC | Google Fonts family specs; replaced whole by the site's list |
+| `fonts.serif`, `display`, `sans`, `mono` | empty | CSS `font-family` values for body text, title and numbers, labels, code |
+| `style.accent`, `paper`, `ink` | `#c0261c`, `#f5f0e6`, `#1f1b18` | Accent, background and text colours |
+| `style.content_width` | `1320px` | Widest the page grows; a number means pixels |
 
-Interface text lives in `languages/zh-CN.yml` and `languages/en.yml`. A page's language comes from its front-matter `lang`, then from Hexo's `i18n_dir`, then from the first entry of the site's `language`.
+The values become CSS custom properties (`--accent`, `--paper`, `--ink`, `--content-width`, `--font-serif` ...) in a `<style>` element after the theme stylesheet. Values containing `;`, `{`, `}`, `<`, `>`, `\` or `/*` are ignored.
+
+### Search engines and sharing
+
+| Option | Default | Notes |
+|---|---|---|
+| `seo.open_graph` | `true` | `og:*` and `article:*` tags |
+| `seo.image` | empty | Share image for pages without front-matter `image` or `cover` and without an image in the text |
+| `seo.twitter_card` | `summary` | `summary`, `summary_large_image` (used only when there is an image) or `false` |
+| `seo.twitter_site` | empty | Account, with or without `@` |
+| `verification.google`, `bing`, `baidu` | empty | `google-site-verification`, `msvalidate.01` and `baidu-site-verification` meta tags |
+
+### Analytics and comments
+
+| Option | Default | Notes |
+|---|---|---|
+| `analytics.baidu` | empty | Baidu Tongji site ID |
+| `analytics.google` | empty | GA4 measurement ID `G-...`; Universal Analytics `UA-...` IDs are ignored with a warning |
+| `analytics.umami.src`, `website_id` | empty | Both needed |
+| `analytics.plausible.src`, `domain` | empty | Both needed |
+| `comments.giscus.enable` | `false` | Needs `repo`, `repo_id` and `category_id` from [giscus.app](https://giscus.app) |
+| `comments.giscus.pages` | `false` | Also on standalone pages |
+| `comments.giscus.category`, `mapping`, `term`, `strict`, `reactions`, `input_position`, `theme`, `lang`, `loading` | see `_config.yml` | Passed to giscus as `data-*` attributes; empty `lang` follows the page |
+
+### Footer
+
+| Option | Default | Notes |
+|---|---|---|
+| `footer.since` | empty | First year of the copyright range |
+| `footer.copyright` | empty | Name after the years; empty uses `author`, `false` hides the line |
+| `footer.powered` | `true` | "Powered by Hexo · Theme Sphene" |
+| `footer.social` | empty | `label: URL` map; replaced whole by the site's map |
+| `footer.feed` | `false` | RSS link to the hexo-generator-feed output |
+| `footer.beian.icp` | empty | ICP record number, linked to beian.miit.gov.cn |
+| `footer.beian.police`, `police_code` | empty | Public security record and the digits for its link; empty `police_code` takes the digits from the text |
+
+### Reading aids
+
+| Option | Default | Notes |
+|---|---|---|
+| `back_to_top` | `true` | Appears after the first screen |
+| `reading_progress` | `false` | Bar at the top of post pages |
+| `image_zoom` | `true` | Click or Enter on an image in the text; images inside links or with class `no-zoom` are skipped |
+
+### Site files
+
+Paths are relative to the site root. Files under `source/_data/` are not published by Hexo.
+
+| Option | Default | Notes |
+|---|---|---|
+| `custom.head` | empty | HTML inserted as-is at the end of `<head>`, e.g. `source/_data/head.html` |
+| `custom.body_end` | empty | HTML inserted as-is before `</body>`, e.g. `source/_data/body-end.html` |
+| `custom.style` | empty | Stylus or CSS appended to the theme stylesheet, e.g. `source/_data/sphene.styl`; theme mixins and custom properties are available |
+
+Run `hexo clean` after editing the `custom.style` file: Hexo caches the stylesheet by the theme's entry file.
+
+## Front-matter
+
+| Key | Effect |
+|---|---|
+| `toc: false` / `toc: true` | Turns the table of contents off, or on when `post.toc.enable` is off |
+| `drop_cap: false` | No drop cap on this post |
+| `mathjax: true` | Loads MathJax on this page |
+| `copyright: false` / `true`, `license`, `license_url` | Hides or shows the licence notice and replaces its licence |
+| `comments: false` | No giscus on this page |
+| `hidden_title: true` | Hides the title from view; screen readers and the `<title>` still have it |
+| `description` | Summary in lists and the meta description |
+| `image` or `cover` | Share image |
+| `noindex: true` | `robots` meta set to `noindex`, no canonical link |
+| `lang` | Interface language of the page |
 
 ## Pages
 
@@ -68,6 +229,8 @@ Interface text lives in `languages/zh-CN.yml` and `languages/en.yml`. A page's l
 | About | `source/about/index.md` | none |
 | Not found | `source/404.md`, or another page with `permalink: /404.html` | none for `404.md`; `layout: 404` also works |
 
+Tags and categories are sorted with names in Latin letters, digits and symbols first, then CJK names in the page language's order (pinyin for `zh-CN`).
+
 ## Plugins
 
 | Feature | Plugin | Site configuration |
@@ -77,6 +240,12 @@ Interface text lives in `languages/zh-CN.yml` and `languages/en.yml`. A page's l
 | Pages | hexo-generator-index, -archive, -category, -tag | |
 
 Code highlighting works with `highlight.hljs` on or off.
+
+## Dates and time zones
+
+- Front-matter dates are read in the site's `timezone`, or in the build machine's zone when `timezone` is empty; Sphene shows every date, `datetime` attribute and year heading in that same zone.
+- hexo-generator-archive always assigns posts to its year and month pages in the build machine's zone.
+- `db.json` keeps the dates parsed by the previous build, so run `hexo clean` after building on a machine in another zone.
 
 ## Development
 
