@@ -261,8 +261,8 @@ menu:
 | `post.toc.min_headings` | `2` | Fewer headings than this, no table of contents |
 | `post.toc.numbering` | `lower-roman` | Any CSS `list-style-type` (`decimal`, `upper-alpha`, `cjk-ideographic` ...) or `none` |
 | `post.toc.position` | `float` | `float`: folded above the text, with a button that opens it in a drawer; `right` or `left`: a column beside the text on wide screens, folded above the text on narrow ones |
-| `post.toc.fold` | `auto` | With `float`, whether the folded table of contents starts open: `auto`, `open` or `closed` |
-| `post.toc.open_headings` | `6` | With `fold: auto`, a post with this many headings or more starts with it open |
+| `post.toc.fold` | `auto` | With `float`, whether the folded table of contents starts open: `auto`, `open` (at every width) or `closed` |
+| `post.toc.open_headings` | `6` | With `fold: auto`, a post with this many headings or more starts with it open on wide screens |
 | `post.text_width` | empty | Widest the post and page text grows, e.g. `46rem` or `720px`; empty fills the row, or the space beside a table of contents on the right or left |
 | `post.drop_cap` | `true` | Enlarged first letter when a post opens with a paragraph |
 | `post.meta.layout` | `inline` | `inline`: date, reading time and counts on one line under the title, tags on the next; `column`: a column left of the text |
@@ -285,7 +285,7 @@ Without `updated` in the front-matter Hexo uses the file's modification time; se
 With `float`, the default:
 
 - The text takes the whole row, so a post with a table of contents is laid out like one without: about 54 Chinese characters a line at the default page width, with the edges of the text under those of the header.
-- The table of contents is a folding block between the metadata and the text, at every screen width. `post.toc.fold: auto` opens it for posts with `open_headings` or more headings and leaves it closed for shorter ones.
+- The table of contents is a folding block between the metadata and the text, at every screen width. `post.toc.fold: auto` opens it on screens 720px and wider for posts with `open_headings` or more headings; on narrower screens, for shorter posts and without scripts it starts closed.
 - Once the block has scrolled out of view, a contents button appears in the corner, above the back-to-top button and drawn like it. It opens a drawer from the right with the same list and numbering, the current section marked and scrolled to the middle; the list scrolls inside the drawer when it is longer than the window.
 - A click on an entry goes to that section. On wide screens the drawer stays open and follows the reader; on narrow screens, where it covers nearly the whole page, it closes.
 - Escape, a click beside the drawer, its close button and a second press of the contents button close it. Opening it puts the keyboard on the current section, Tab stays inside, and closing it returns the keyboard to the section the reader went to, or else to the button.

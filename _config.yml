@@ -176,9 +176,9 @@ post:
     numbering: lower-roman
     # float: a folding block at the top of the text and a corner button that opens the contents in a side drawer; right or left: a column beside the text on wide screens, folded above it on narrow ones.
     position: float
-    # With float, whether the block at the top of the text starts open: auto (open when the post has open_headings headings or more), open or closed.
+    # With float, whether the block at the top of the text starts open: auto (open on wide screens when the post has open_headings headings or more, closed on narrow ones), open or closed.
     fold: auto
-    # With fold: auto, fewest headings for which the block starts open.
+    # With fold: auto, fewest headings for which the block starts open on wide screens.
     open_headings: 6
   # Widest the post and page text grows, e.g. 46rem or 720px; empty lets it fill the row, or the space beside a table of contents on the right or left.
   text_width:

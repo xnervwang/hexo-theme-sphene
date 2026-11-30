@@ -100,11 +100,16 @@
   {%- endif %}
   {%- set toc_style = sphene_toc_style() %}
   {%- set toc_float = layout.toc == 'float' %}
+  {%- set toc_fold = sphene_toc_fold(toc_html) if (toc_html and toc_float) else 'closed' %}
   {%- if toc_html %}
-  <details class="toc-fold"{% if toc_float and sphene_toc_open(toc_html) %} open{% endif %}>
+  <details class="toc-fold"{% if toc_fold == 'open' %} open{% endif %}>
     <summary>{{ __('post.toc') }}</summary>
     <nav class="toc-nav"{% if toc_float %} aria-label="{{ __('post.toc') }}"{% endif %}{{ toc_style }}{{ own_text }}>{{ toc_html }}</nav>
   </details>
+  {%- if toc_fold == 'wide' %}
+  {#- Runs before the text below is drawn, so the page does not jump; 720px is $narrow in _variables.styl. #}
+  <script>if (window.matchMedia && window.matchMedia('(min-width: 720px)').matches) document.currentScript.previousElementSibling.open = true;</script>
+  {%- endif %}
   {%- endif %}
   <div class="post-body prose{% if sphene_option('post.drop_cap', page) %} drop-cap{% endif %}"{{ own_text }}>{{ page.content }}</div>
   {%- if toc_html and not toc_float %}

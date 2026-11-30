@@ -177,13 +177,14 @@ hexo.extend.helper.register('sphene_post_layout', function() {
   };
 });
 
-// Whether the folded table of contents above the text of a float post
-// starts open. Headings are counted as min_headings counts them.
-hexo.extend.helper.register('sphene_toc_open', function(html) {
+// How the folded table of contents above the text of a float post starts:
+// open, closed, or wide (open only on wide screens, which the page decides
+// as it loads). Headings are counted as min_headings counts them.
+hexo.extend.helper.register('sphene_toc_fold', function(html) {
   const fold = option(this.page, 'post.toc.fold');
-  if (fold === 'open' || fold === 'closed') return fold === 'open';
+  if (fold === 'open' || fold === 'closed') return fold;
   const count = (String(html || '').match(/<li /g) || []).length;
-  return count >= positiveNumber(option(this.page, 'post.toc.open_headings'), 6);
+  return count >= positiveNumber(option(this.page, 'post.toc.open_headings'), 6) ? 'wide' : 'closed';
 });
 
 // Attributes for the table of contents navigation: lower-roman is the
