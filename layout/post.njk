@@ -13,6 +13,7 @@
 {%- set updated = sphene_updated(page) if meta.updated else false %}
 {%- set reading = sphene_reading(page) if reading_options.enable else false %}
 {%- set copyright = sphene_copyright() %}
+{%- set giscus = sphene_giscus() %}
 <article class="post{% if toc_html %} has-toc{% endif %}">
   {%- if category or number %}
   <p class="post-kicker">
@@ -108,6 +109,9 @@
     </a>
     {%- endif %}
   </nav>
+  {%- endif %}
+  {%- if giscus %}
+  {% include '_partials/comments.njk' %}
   {%- endif %}
 </article>
 {% endblock %}

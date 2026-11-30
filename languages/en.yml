@@ -67,6 +67,9 @@ copyright:
   link: LINK
   license: LICENSE
 
+comments:
+  title: Comments
+
 footer:
   powered: Powered by %s
   theme: Theme %s

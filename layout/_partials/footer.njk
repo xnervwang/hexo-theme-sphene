@@ -1,8 +1,30 @@
+{%- set options = theme.footer or {} %}
 {%- set year = sphene_year() %}
-{%- set since = theme.footer.since %}
+{%- set since = options.since %}
+{%- set owner = sphene_footer_owner() %}
+{%- set beian = sphene_beian() %}
+{%- set social = sphene_social() %}
 <footer class="site-footer">
-  <p class="copyright">© {% if since and since != year %}{{ since }}–{% endif %}{{ year }} {{ config.author | e }}</p>
-  {%- if theme.footer.powered %}
-  <p class="powered">{{ __('footer.powered', '<a href="https://hexo.io/">Hexo</a>') }}<span class="sep">·</span>{{ __('footer.theme', '<a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a>') }}</p>
-  {%- endif %}
+  <div class="footer-main">
+    {%- if owner !== false %}
+    <p class="copyright">© {% if since and since != year %}{{ since }}–{% endif %}{{ year }}{% if owner %} {{ owner | e }}{% endif %}</p>
+    {%- endif %}
+    {%- if beian.length %}
+    <p class="beian">
+      {%- for item in beian %}{% if not loop.first %}<span class="sep" aria-hidden="true">·</span>{% endif %}
+      {%- if item.url %}<a href="{{ item.url | e }}" target="_blank" rel="noopener">{{ item.text | e }}</a>{% else %}{{ item.text | e }}{% endif %}
+      {%- endfor -%}
+    </p>
+    {%- endif %}
+  </div>
+  <div class="footer-side">
+    {%- if social.length %}
+    <p class="social">
+      {%- for item in social %}{% if not loop.first %}<span class="sep" aria-hidden="true">·</span>{% endif %}<a href="{{ item.href | e }}" rel="me noopener">{{ item.label | e }}</a>{% endfor -%}
+    </p>
+    {%- endif %}
+    {%- if options.powered %}
+    <p class="powered">{{ __('footer.powered', '<a href="https://hexo.io/">Hexo</a>') }}<span class="sep" aria-hidden="true">·</span>{{ __('footer.theme', '<a href="https://github.com/xnervwang/hexo-theme-sphene">Sphene</a>') }}</p>
+    {%- endif %}
+  </div>
 </footer>

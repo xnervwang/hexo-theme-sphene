@@ -101,3 +101,15 @@
     margin: 0
   a
     border-bottom: 1px solid var(--rule)
+
+.footer-main, .footer-side
+  display: flex
+  flex-direction: column
+  gap: 6px
+
+.footer-side
+  align-items: flex-end
+  text-align: right
+  +narrow-down()
+    align-items: flex-start
+    text-align: left

@@ -5,7 +5,8 @@
 // options are taken from the site whole when the site sets them.
 const REPLACED_PATHS = [
   ['menu'],
-  ['fonts', 'families']
+  ['fonts', 'families'],
+  ['footer', 'social']
 ];
 
 function getPath(obj, path) {
@@ -66,4 +67,9 @@ function cssLength(value) {
   return /^\d+(?:\.\d+)?(?:px|rem|em|ch|vw|%)$/.test(str) ? str : '';
 }
 
-module.exports = { REPLACED_PATHS, getPath, applyReplacedPaths, isBlank, pick, positiveNumber, cssValue, cssLength };
+// Analytics IDs end up inside inline scripts and URLs, so only their
+// documented character sets are accepted.
+const BAIDU_ID = /^[0-9a-f]{32}$/i;
+const GA4_ID = /^G-[A-Z0-9]+$/i;
+
+module.exports = { REPLACED_PATHS, getPath, applyReplacedPaths, isBlank, pick, positiveNumber, cssValue, cssLength, BAIDU_ID, GA4_ID };

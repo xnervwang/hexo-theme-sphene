@@ -1,7 +1,7 @@
 # Sphene theme configuration.
 # Override keys in the site's _config.sphene.yml instead of editing this file.
-# Objects there are merged into these defaults key by key; menu and
-# fonts.families are replaced whole. An empty value turns an option off.
+# Objects there are merged into these defaults key by key; menu, fonts.families
+# and footer.social are replaced whole. An empty value turns an option off.
 
 # ---------------------------------------------------------------
 # Site identity
@@ -183,17 +183,97 @@ style:
   content_width:
 
 # ---------------------------------------------------------------
-# Search engines, analytics and footer
+# Search engines and sharing
 # ---------------------------------------------------------------
 
-# Google Search Console token for the google-site-verification meta tag; empty omits it.
-google_site_verification:
+seo:
+  # Add Open Graph tags for link previews.
+  open_graph: true
+  # Share image for pages without front-matter `image` or an image in the text; a path or a URL.
+  image:
+  # Twitter card type: summary, summary_large_image (only used when there is an image) or false for none.
+  twitter_card: summary
+  # Twitter account of the site, with or without @.
+  twitter_site:
 
-# Baidu Tongji site ID; empty omits the tracking code.
-baidu_analytics:
+verification:
+  # Google Search Console token for the google-site-verification meta tag.
+  google:
+  # Bing Webmaster Tools token for the msvalidate.01 meta tag.
+  bing:
+  # Baidu Search Resource Platform token for the baidu-site-verification meta tag.
+  baidu:
+
+# ---------------------------------------------------------------
+# Analytics and comments
+# ---------------------------------------------------------------
+
+analytics:
+  # Baidu Tongji site ID.
+  baidu:
+  # Google Analytics 4 measurement ID (G-...); Universal Analytics IDs are ignored.
+  google:
+  umami:
+    # Umami tracker script URL, e.g. https://cloud.umami.is/script.js.
+    src:
+    # Umami website ID.
+    website_id:
+  plausible:
+    # Plausible script URL, e.g. https://plausible.io/js/script.js.
+    src:
+    # Domain registered in Plausible.
+    domain:
+
+comments:
+  giscus:
+    # Show giscus comments under posts; front-matter `comments: false` turns them off per post.
+    enable: false
+    # Also show them on standalone pages.
+    pages: false
+    # GitHub repository, owner/name.
+    repo:
+    # Repository ID from https://giscus.app.
+    repo_id:
+    # Discussion category name.
+    category:
+    # Discussion category ID from https://giscus.app.
+    category_id:
+    # How pages map to discussions: pathname, url, title, og:title, specific or number.
+    mapping: pathname
+    # Search term or discussion number when mapping is specific or number.
+    term:
+    # Match discussion titles strictly.
+    strict: false
+    # Show reactions on the main post.
+    reactions: true
+    # Comment box position: top or bottom.
+    input_position: bottom
+    # giscus theme name or URL of a theme stylesheet.
+    theme: light
+    # Interface language; empty follows the page language.
+    lang:
+    # Loading mode: lazy or eager.
+    loading: lazy
+
+# ---------------------------------------------------------------
+# Footer
+# ---------------------------------------------------------------
 
 footer:
-  # First year shown in the copyright line; empty shows only the current year.
+  # First year of the copyright range; empty shows only the current year.
   since:
-  # Show the "Powered by Hexo" credit.
+  # Name after the years; empty uses author from _config.yml, false hides the copyright line.
+  copyright:
+  # Show the "Powered by Hexo · Theme Sphene" credit.
   powered: true
+  # Links as `label: URL`; a social map in _config.sphene.yml replaces this one.
+  social:
+  # Add an RSS link to the feed of hexo-generator-feed.
+  feed: false
+  beian:
+    # ICP record number, linked to beian.miit.gov.cn.
+    icp:
+    # Public security record text, linked to beian.mps.gov.cn.
+    police:
+    # Digits used in the public security record link; empty takes them from the text.
+    police_code:

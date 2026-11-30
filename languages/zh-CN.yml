@@ -67,6 +67,9 @@ copyright:
   link: LINK
   license: LICENSE
 
+comments:
+  title: 评论
+
 footer:
   powered: 由 %s 驱动
   theme: 主题 %s

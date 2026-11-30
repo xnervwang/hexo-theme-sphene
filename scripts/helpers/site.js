@@ -1,7 +1,7 @@
 /* global hexo */
 'use strict';
 
-const { htmlToText, truncate } = require('../lib/text');
+const { htmlToText } = require('../lib/text');
 const { isBlank, pick, positiveNumber, cssValue, cssLength } = require('../lib/config');
 
 const ABSOLUTE_URL = /^(?:[a-z][a-z0-9+.-]*:)?\/\//i;
@@ -76,17 +76,6 @@ hexo.extend.helper.register('sphene_canonical', function() {
 
 hexo.extend.helper.register('sphene_is_404', function() {
   return this.page.layout === '404' || /^404(?:\.html|\/(?:index\.html)?)$/.test(this.path);
-});
-
-hexo.extend.helper.register('sphene_description', function() {
-  const { page, config } = this;
-  if (page.description) return htmlToText(page.description);
-  if (this.is_post() || this.is_page()) {
-    const text = htmlToText(page.excerpt || page.content);
-    if (text) return truncate(text, 150);
-  }
-  if (config.description) return htmlToText(config.description);
-  return htmlToText(String(config.subtitle || '').replace(BREAK, ' '));
 });
 
 const DEFAULT_FAMILIES = [
