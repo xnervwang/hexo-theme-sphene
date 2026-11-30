@@ -354,8 +354,18 @@
 
 .page.meta-inline
   .page-body, .comments
-    grid-column: 1 / 10
+    grid-column: 1 / -1
     max-width: var(--measure)
+
+// A post without a table of contents has nothing to put on its right, so the
+// text takes the whole row in either metadata layout.
+.post.meta-inline:not(.has-toc)
+  .post-body, .post-copyright, .post-nav, .comments
+    grid-column: 1 / -1
+
+.post.meta-column:not(.has-toc)
+  .post-body, .post-copyright, .post-nav, .comments
+    grid-column: 3 / -1
 
 // Contents on the left beside inline metadata: everything else moves right
 // past it, and the contents start level with the text.
