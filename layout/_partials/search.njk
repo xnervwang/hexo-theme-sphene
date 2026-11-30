@@ -1,0 +1,11 @@
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="{{ __('menu.search') }}">
+    <form class="search-form" role="search">
+      <input class="search-input" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="{{ __('search.placeholder') }}" aria-label="{{ __('search.placeholder') }}">
+      <button type="button" class="search-close" data-search-close>{{ __('search.close') }}</button>
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+  </div>
+</div>

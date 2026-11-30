@@ -4,6 +4,7 @@ menu:
   tags: 标签
   archives: 归档
   about: 关于
+  search: 搜索
 
 title:
   archive: 归档
@@ -42,6 +43,14 @@ list:
 pagination:
   newer: ← 较新
   older: 较旧 →
+
+search:
+  placeholder: 搜索文章
+  loading: 正在载入索引…
+  empty: 没有找到相关文章
+  hits: 找到 %s 篇
+  failed: 索引载入失败
+  close: 关闭
 
 code:
   copy: 复制

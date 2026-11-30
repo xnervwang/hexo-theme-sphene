@@ -4,6 +4,7 @@ menu:
   tags: Tags
   archives: Archives
   about: About
+  search: Search
 
 title:
   archive: Archives
@@ -42,6 +43,14 @@ list:
 pagination:
   newer: ← Newer
   older: Older →
+
+search:
+  placeholder: Search posts
+  loading: Loading the index…
+  empty: No matching posts
+  hits: "%s results"
+  failed: Could not load the search index
+  close: Close
 
 code:
   copy: Copy

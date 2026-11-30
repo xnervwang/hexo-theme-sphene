@@ -48,6 +48,9 @@ reading:
   # Words in other scripts read per minute.
   words_per_minute: 200
 
+# Show the search button and dialog; requires hexo-generator-searchdb in the site.
+search: true
+
 # Add a copy button to code blocks.
 copy_button: true
 

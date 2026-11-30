@@ -158,6 +158,229 @@
     update();
   }
 
+  function htmlToText(html) {
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    toArray(doc.querySelectorAll('td.gutter, script, style')).forEach(function(node) {
+      node.parentNode.removeChild(node);
+    });
+    return (doc.body ? doc.body.textContent : '').replace(/\s+/g, ' ').trim();
+  }
+
+  function parseIndex(xmlText) {
+    var xml = new DOMParser().parseFromString(xmlText, 'application/xml');
+    if (xml.getElementsByTagName('parsererror').length) throw new Error('bad index');
+    return toArray(xml.getElementsByTagName('entry')).map(function(entry) {
+      var field = function(name) {
+        var node = entry.getElementsByTagName(name)[0];
+        return node ? node.textContent : '';
+      };
+      var title = field('title').trim();
+      var text = htmlToText(field('content'));
+      return {
+        title: title,
+        url: field('url').trim(),
+        text: text,
+        titleLower: title.toLowerCase(),
+        textLower: text.toLowerCase()
+      };
+    });
+  }
+
+  function countOf(haystack, needle) {
+    var count = 0;
+    var from = 0;
+    var at;
+    while ((at = haystack.indexOf(needle, from)) !== -1) {
+      count++;
+      if (count >= 20) break;
+      from = at + needle.length;
+    }
+    return count;
+  }
+
+  function search(entries, query) {
+    var terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!terms.length) return [];
+    var results = [];
+    entries.forEach(function(entry) {
+      var score = 0;
+      for (var i = 0; i < terms.length; i++) {
+        var inTitle = entry.titleLower.indexOf(terms[i]) !== -1;
+        var inText = countOf(entry.textLower, terms[i]);
+        if (!inTitle && !inText) return;
+        score += (inTitle ? 20 : 0) + inText;
+      }
+      results.push({ entry: entry, score: score });
+    });
+    results.sort(function(a, b) { return b.score - a.score; });
+    return results.slice(0, 30).map(function(result) { return result.entry; });
+  }
+
+  // Builds text and <mark> nodes instead of HTML so that indexed content is never parsed as markup.
+  function highlighted(text, terms) {
+    var fragment = document.createDocumentFragment();
+    var lower = text.toLowerCase();
+    var pos = 0;
+    while (pos < text.length) {
+      var next = -1;
+      var length = 0;
+      terms.forEach(function(term) {
+        var at = lower.indexOf(term, pos);
+        if (at !== -1 && (next === -1 || at < next || (at === next && term.length > length))) {
+          next = at;
+          length = term.length;
+        }
+      });
+      if (next === -1) {
+        fragment.appendChild(document.createTextNode(text.slice(pos)));
+        break;
+      }
+      if (next > pos) fragment.appendChild(document.createTextNode(text.slice(pos, next)));
+      var mark = document.createElement('mark');
+      mark.textContent = text.slice(next, next + length);
+      fragment.appendChild(mark);
+      pos = next + length;
+    }
+    return fragment;
+  }
+
+  function snippet(entry, terms) {
+    var first = -1;
+    terms.forEach(function(term) {
+      var at = entry.textLower.indexOf(term);
+      if (at !== -1 && (first === -1 || at < first)) first = at;
+    });
+    if (first === -1) first = 0;
+    var start = Math.max(0, first - 40);
+    var end = Math.min(entry.text.length, start + 160);
+    return (start > 0 ? '…' : '') + entry.text.slice(start, end) + (end < entry.text.length ? '…' : '');
+  }
+
+  function setupSearch() {
+    var strings = config.search;
+    var root = document.getElementById('search');
+    if (!strings || !root) return;
+    var input = root.querySelector('.search-input');
+    var form = root.querySelector('.search-form');
+    var status = root.querySelector('.search-status');
+    var list = root.querySelector('.search-results');
+    var entries = null;
+    var loading = null;
+    var lastFocus = null;
+    var timer = null;
+
+    function load() {
+      if (!loading) {
+        status.textContent = strings.loading;
+        loading = fetch(strings.path, { credentials: 'same-origin' })
+          .then(function(response) {
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            return response.text();
+          })
+          .then(function(text) {
+            entries = parseIndex(text);
+            status.textContent = '';
+          })
+          .catch(function(err) {
+            loading = null;
+            status.textContent = strings.failed;
+            throw err;
+          });
+      }
+      return loading;
+    }
+
+    function render() {
+      list.textContent = '';
+      var query = input.value.trim();
+      if (!entries) return;
+      if (!query) {
+        status.textContent = '';
+        return;
+      }
+      var terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+      var results = search(entries, query);
+      status.textContent = results.length ? strings.hits.replace('%s', results.length) : strings.empty;
+      results.forEach(function(entry) {
+        var item = document.createElement('li');
+        var link = document.createElement('a');
+        link.href = entry.url;
+        var title = document.createElement('span');
+        title.className = 'search-result-title';
+        title.appendChild(highlighted(entry.title, terms));
+        var text = document.createElement('span');
+        text.className = 'search-result-snippet';
+        text.appendChild(highlighted(snippet(entry, terms), terms));
+        link.appendChild(title);
+        link.appendChild(text);
+        item.appendChild(link);
+        list.appendChild(item);
+      });
+    }
+
+    function open() {
+      if (!root.hidden) return;
+      lastFocus = document.activeElement;
+      root.hidden = false;
+      document.documentElement.classList.add('search-open');
+      input.focus();
+      input.select();
+      load().then(render, function() {});
+    }
+
+    function close() {
+      if (root.hidden) return;
+      root.hidden = true;
+      document.documentElement.classList.remove('search-open');
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    toArray(document.querySelectorAll('[data-search-open]')).forEach(function(button) {
+      button.addEventListener('click', open);
+    });
+    toArray(root.querySelectorAll('[data-search-close]')).forEach(function(node) {
+      node.addEventListener('click', close);
+    });
+
+    input.addEventListener('input', function() {
+      clearTimeout(timer);
+      timer = setTimeout(render, 120);
+    });
+
+    form.addEventListener('submit', function(event) {
+      event.preventDefault();
+      var first = list.querySelector('a');
+      if (first) window.location.href = first.href;
+    });
+
+    root.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close();
+        return;
+      }
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      var items = toArray(list.querySelectorAll('a'));
+      if (!items.length) return;
+      event.preventDefault();
+      var index = items.indexOf(document.activeElement);
+      if (event.key === 'ArrowDown') index = index < items.length - 1 ? index + 1 : index;
+      else index = index > 0 ? index - 1 : -1;
+      if (index === -1) input.focus(); else items[index].focus();
+    });
+
+    document.addEventListener('keydown', function(event) {
+      var target = event.target;
+      var typing = target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+      var shortcut = (event.key === 'k' || event.key === 'K') && (event.metaKey || event.ctrlKey);
+      if (shortcut || (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey && !event.altKey)) {
+        event.preventDefault();
+        if (root.hidden) open(); else input.focus();
+      }
+    });
+  }
+
   setupCopyButtons();
   setupToc();
+  setupSearch();
 })();
