@@ -155,5 +155,8 @@ hexo.extend.helper.register('sphene_client_config', function() {
       failed: this.__('search.failed')
     };
   }
+  if (theme.back_to_top) data.top = { label: this.__('widget.top') };
+  if (theme.reading_progress && this.is_post()) data.progress = true;
+  if (theme.image_zoom) data.zoom = { close: this.__('widget.close') };
   return JSON.stringify(data).replace(/</g, '\\u003c');
 });

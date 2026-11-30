@@ -70,6 +70,10 @@ copyright:
 comments:
   title: 评论
 
+widget:
+  top: 回到顶部
+  close: 关闭
+
 footer:
   powered: 由 %s 驱动
   theme: 主题 %s

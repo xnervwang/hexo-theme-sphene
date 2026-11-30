@@ -277,3 +277,16 @@ footer:
     police:
     # Digits used in the public security record link; empty takes them from the text.
     police_code:
+
+# ---------------------------------------------------------------
+# Reading aids
+# ---------------------------------------------------------------
+
+# Show a back-to-top button after the first screen.
+back_to_top: true
+
+# Show a thin bar at the top of post pages that fills as the reader scrolls.
+reading_progress: false
+
+# Open images in the text in a full-window view on click; images inside links and with class no-zoom are skipped.
+image_zoom: true

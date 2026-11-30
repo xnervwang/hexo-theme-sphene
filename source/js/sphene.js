@@ -398,8 +398,110 @@
     callback();
   }
 
+  function setupBackToTop() {
+    if (!config.top) return;
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'back-to-top';
+    button.setAttribute('aria-label', config.top.label);
+    button.title = config.top.label;
+    button.innerHTML = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><path d="M8 13V3.5M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    document.body.appendChild(button);
+    button.addEventListener('click', function() {
+      var smooth = !window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+      var main = document.getElementById('main');
+      if (main) {
+        main.setAttribute('tabindex', '-1');
+        main.focus({ preventScroll: true });
+      }
+    });
+    onScroll(function() {
+      button.classList.toggle('is-visible', window.scrollY > window.innerHeight);
+    });
+  }
+
+  // Progress runs from the top of the post text to its end reaching the
+  // bottom of the window.
+  function setupProgress() {
+    var body = document.querySelector('.post-body');
+    if (!config.progress || !body) return;
+    var bar = document.createElement('div');
+    bar.className = 'reading-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(bar);
+    onScroll(function() {
+      var rect = body.getBoundingClientRect();
+      var total = rect.height - window.innerHeight;
+      var done = total > 0 ? -rect.top / total : (rect.top < 0 ? 1 : 0);
+      bar.style.transform = 'scaleX(' + Math.min(1, Math.max(0, done)) + ')';
+    });
+  }
+
+  function setupZoom() {
+    if (!config.zoom) return;
+    var images = toArray(document.querySelectorAll('.prose img')).filter(function(img) {
+      return !img.closest('a') && !img.classList.contains('no-zoom');
+    });
+    if (!images.length) return;
+    var overlay = null;
+    var lastFocus = null;
+
+    function close() {
+      if (!overlay) return;
+      var node = overlay;
+      overlay = null;
+      document.documentElement.classList.remove('zoom-open');
+      node.classList.remove('is-open');
+      setTimeout(function() { node.parentNode && node.parentNode.removeChild(node); }, 200);
+      if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    }
+
+    function open(img) {
+      lastFocus = document.activeElement;
+      overlay = document.createElement('div');
+      overlay.className = 'zoom';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-label', img.alt || config.zoom.close);
+      overlay.tabIndex = -1;
+      var large = document.createElement('img');
+      large.src = img.currentSrc || img.src;
+      large.alt = img.alt || '';
+      overlay.appendChild(large);
+      overlay.addEventListener('click', close);
+      document.body.appendChild(overlay);
+      document.documentElement.classList.add('zoom-open');
+      overlay.focus({ preventScroll: true });
+      window.requestAnimationFrame(function() {
+        if (overlay) overlay.classList.add('is-open');
+      });
+    }
+
+    images.forEach(function(img) {
+      img.classList.add('zoomable');
+      img.tabIndex = 0;
+      img.addEventListener('click', function() { open(img); });
+      img.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          open(img);
+        }
+      });
+    });
+    document.addEventListener('keydown', function(event) {
+      if (overlay && (event.key === 'Escape' || event.key === 'Tab')) {
+        event.preventDefault();
+        if (event.key === 'Escape') close();
+      }
+    });
+  }
+
   setupCopyButtons();
   setupWrappedCode();
   setupToc();
   setupSearch();
+  setupBackToTop();
+  setupProgress();
+  setupZoom();
 })();

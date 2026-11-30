@@ -70,6 +70,10 @@ copyright:
 comments:
   title: Comments
 
+widget:
+  top: Back to top
+  close: Close
+
 footer:
   powered: Powered by %s
   theme: Theme %s
