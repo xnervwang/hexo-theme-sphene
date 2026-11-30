@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ page.lang }}">
+<html lang="{{ page.lang }}"{% if theme.code and theme.code.wrap %} class="code-wrap"{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,7 +14,7 @@
 </main>
 {% include '_partials/footer.njk' %}
 </div>
-{% if theme.search %}{% include '_partials/search.njk' %}{% endif %}
+{% if theme.search and theme.search.enable %}{% include '_partials/search.njk' %}{% endif %}
 <script type="application/json" id="sphene-config">{{ sphene_client_config() }}</script>
 <script src="{{ url_for('js/sphene.js') }}" defer></script>
 </body>

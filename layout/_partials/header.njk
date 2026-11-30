@@ -1,7 +1,8 @@
 <header class="site-header">
   <div class="brand">
-    {%- if theme.logo %}
-    <a class="brand-logo" href="{{ url_for('/') }}" tabindex="-1" aria-hidden="true"><img src="{{ url_for(theme.logo) }}" alt="" width="58" height="58"></a>
+    {%- set logo = sphene_logo() %}
+    {%- if logo %}
+    <a class="brand-logo" href="{{ url_for('/') }}" tabindex="-1" aria-hidden="true"><img src="{{ logo.src }}" alt="" width="{{ logo.width }}" height="{{ logo.height }}"></a>
     {%- endif %}
     <div class="brand-text">
       {%- if is_home() %}
@@ -9,17 +10,19 @@
       {%- else %}
       <p class="brand-title"><a href="{{ url_for('/') }}">{{ config.title | e }}</a></p>
       {%- endif %}
-      {%- set subtitle = sphene_plain(config.subtitle) %}
-      {%- if subtitle %}
-      <p class="brand-subtitle">{{ subtitle | e }}</p>
+      {%- set subtitle = sphene_subtitle() %}
+      {%- if subtitle.length %}
+      <p class="brand-subtitle">
+        {%- for line in subtitle %}{% if not loop.first %}<br>{% endif %}{{ line | e }}{% endfor -%}
+      </p>
       {%- endif %}
     </div>
   </div>
   <nav class="site-nav">
     {%- for item in sphene_menu() %}
-    <a href="{{ item.href }}"{% if item.active %} class="active"{% endif %}>{{ item.label | e }}</a>
+    <a href="{{ item.href | e }}"{% if item.active %} class="active"{% endif %}{% if item.new_tab %} target="_blank" rel="noopener"{% endif %}>{{ item.label | e }}</a>
     {%- endfor %}
-    {%- if theme.search %}
+    {%- if theme.search and theme.search.enable %}
     <button type="button" class="nav-search" data-search-open aria-label="{{ __('menu.search') }}" title="{{ __('menu.search') }}">
       <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
     </button>

@@ -3,22 +3,38 @@
 {% block title %}{{ (page.title or config.title) | e }}{% if page.title %} | {{ config.title | e }}{% endif %}{% endblock %}
 
 {% block content %}
-{%- set category = sphene_leaf_category(page) %}
-{%- set reading = sphene_reading(page) %}
+{%- set options = theme.post or {} %}
+{%- set meta = options.meta or {} %}
+{%- set reading_options = options.reading or {} %}
+{%- set category = sphene_leaf_category(page) if meta.category else false %}
+{%- set number = sphene_post_no(page) %}
 {%- set toc_html = sphene_toc(page) %}
-{%- set tags = page.tags.toArray() if page.tags else [] %}
+{%- set tags = page.tags.toArray() if (meta.tags and page.tags) else [] %}
+{%- set updated = sphene_updated(page) if meta.updated else false %}
+{%- set reading = sphene_reading(page) if reading_options.enable else false %}
+{%- set copyright = sphene_copyright() %}
 <article class="post{% if toc_html %} has-toc{% endif %}">
+  {%- if category or number %}
   <p class="post-kicker">
-    {%- if category %}<a href="{{ url_for(category.path) }}">{{ category.name | e }}</a><span class="sep" aria-hidden="true">·</span>{% endif -%}
-    {{ __('post.number', sphene_post_no(page)) }}
+    {%- if category %}<a href="{{ url_for(category.path) }}">{{ category.name | e }}</a>{% if number %}<span class="sep" aria-hidden="true">·</span>{% endif %}{% endif -%}
+    {%- if number %}{{ __('post.number', number) }}{% endif -%}
   </p>
+  {%- endif %}
   <h1 class="post-title{% if page.hidden_title %} visually-hidden{% endif %}">{{ page.title | e }}</h1>
   <aside class="post-meta">
     <dl>
+      {%- if meta.date %}
       <div class="meta-item">
         <dt>{{ __('post.date') }}</dt>
         <dd><time datetime="{{ sphene_datetime(page.date) }}">{{ date(page.date, __('date.long')) }}</time></dd>
       </div>
+      {%- endif %}
+      {%- if updated %}
+      <div class="meta-item">
+        <dt>{{ __('post.updated') }}</dt>
+        <dd><time datetime="{{ sphene_datetime(updated) }}">{{ date(updated, __('date.long')) }}</time></dd>
+      </div>
+      {%- endif %}
       {%- if tags.length %}
       <div class="meta-item">
         <dt>{{ __('post.tags') }}</dt>
@@ -29,41 +45,65 @@
         </ul></dd>
       </div>
       {%- endif %}
+      {%- if reading %}
       <div class="meta-item">
         <dt>{{ __('post.reading') }}</dt>
         <dd>{{ __('post.minutes', reading.minutes) }}
+          {%- if reading_options.counts %}
           <span class="meta-count">
             {%- if reading.cjk %}{{ __('post.cjk', reading.cjk_text) }}{% endif -%}
             {%- if reading.cjk and reading.words %}<span class="sep" aria-hidden="true">·</span>{% endif -%}
             {%- if reading.words %}{{ __('post.words', reading.words_text) }}{% endif -%}
           </span>
+          {%- endif %}
         </dd>
       </div>
+      {%- endif %}
     </dl>
   </aside>
+  {%- set toc_style = sphene_toc_style() %}
   {%- if toc_html %}
   <details class="toc-fold">
     <summary>{{ __('post.toc') }}</summary>
-    <nav class="toc-nav">{{ toc_html }}</nav>
+    <nav class="toc-nav"{{ toc_style }}>{{ toc_html }}</nav>
   </details>
   {%- endif %}
-  <div class="post-body prose">{{ page.content }}</div>
+  <div class="post-body prose{% if options.drop_cap and page.drop_cap !== false %} drop-cap{% endif %}">{{ page.content }}</div>
   {%- if toc_html %}
   <aside class="post-side">
-    <nav class="toc-nav toc-side" aria-label="{{ __('post.toc') }}">{{ toc_html }}</nav>
+    <nav class="toc-nav toc-side" aria-label="{{ __('post.toc') }}"{{ toc_style }}>{{ toc_html }}</nav>
   </aside>
   {%- endif %}
-  {%- if page.next or page.prev %}
+  {%- if copyright %}
+  <aside class="post-copyright">
+    <dl>
+      {%- if copyright.author %}
+      <div class="copyright-item"><dt>{{ __('copyright.author') }}</dt><dd>{{ copyright.author | e }}</dd></div>
+      {%- endif %}
+      {%- if copyright.link %}
+      <div class="copyright-item"><dt>{{ __('copyright.link') }}</dt><dd><a href="{{ copyright.link | e }}">{{ copyright.link | e }}</a></dd></div>
+      {%- endif %}
+      {%- if copyright.license %}
+      <div class="copyright-item"><dt>{{ __('copyright.license') }}</dt><dd>
+        {%- if copyright.license_url %}<a href="{{ copyright.license_url | e }}" rel="license noopener" target="_blank">{{ copyright.license | e }}</a>{% else %}{{ copyright.license | e }}{% endif -%}
+      </dd></div>
+      {%- endif %}
+    </dl>
+  </aside>
+  {%- endif %}
+  {%- if options.nav and (page.next or page.prev) %}
   <nav class="post-nav">
     {%- if page.next %}
+    {%- set next_no = sphene_post_no(page.next) %}
     <a class="post-nav-older" href="{{ url_for(page.next.path) }}" rel="prev">
-      <span class="post-nav-label">{{ __('post.older') }}<span class="sep" aria-hidden="true">·</span>{{ __('post.number', sphene_post_no(page.next)) }}</span>
+      <span class="post-nav-label">{{ __('post.older') }}{% if next_no %}<span class="sep" aria-hidden="true">·</span>{{ __('post.number', next_no) }}{% endif %}</span>
       <span class="post-nav-title">{{ (page.next.title or page.next.slug) | e }}</span>
     </a>
     {%- endif %}
     {%- if page.prev %}
+    {%- set prev_no = sphene_post_no(page.prev) %}
     <a class="post-nav-newer" href="{{ url_for(page.prev.path) }}" rel="next">
-      <span class="post-nav-label">{{ __('post.newer') }}<span class="sep" aria-hidden="true">·</span>{{ __('post.number', sphene_post_no(page.prev)) }}</span>
+      <span class="post-nav-label">{{ __('post.newer') }}{% if prev_no %}<span class="sep" aria-hidden="true">·</span>{{ __('post.number', prev_no) }}{% endif %}</span>
       <span class="post-nav-title">{{ (page.prev.title or page.prev.slug) | e }}</span>
     </a>
     {%- endif %}

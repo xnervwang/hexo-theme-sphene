@@ -2,6 +2,7 @@
 'use strict';
 
 const { htmlToText, truncate } = require('../lib/text');
+const { isBlank, pick, positiveNumber } = require('../lib/config');
 
 function toArray(list) {
   if (!list) return [];
@@ -27,24 +28,26 @@ function zoned(ctx, date) {
   return ctx.config.timezone ? m.tz(ctx.config.timezone) : m;
 }
 
-// Numbers run from 01 for the oldest post across the whole site, so they do not
-// depend on pagination, grouping or which list a post appears in. The table is
-// rebuilt whenever Hexo hands out a new `site.posts` query, i.e. once per generation.
-let numberTable = { source: null, map: new Map(), width: 2 };
+// Numbers are assigned across the whole site, so they do not depend on
+// pagination, grouping or which list a post appears in. The table is rebuilt
+// whenever Hexo hands out a new `site.posts` query, i.e. once per generation.
+let numberTable = { source: null, from: null, map: new Map(), width: 2 };
 
 function postNumbers(ctx) {
   const source = ctx.site.posts;
-  if (numberTable.source !== source) {
+  const from = (ctx.theme.numbering || {}).from === 'newest' ? 'newest' : 'oldest';
+  if (numberTable.source !== source || numberTable.from !== from) {
     const posts = toArray(source).slice().sort((a, b) => a.date - b.date || String(a.title).localeCompare(String(b.title)));
+    if (from === 'newest') posts.reverse();
     const map = new Map();
     posts.forEach((post, i) => map.set(post._id, i + 1));
-    numberTable = { source, map, width: Math.max(2, String(posts.length).length) };
+    numberTable = { source, from, map, width: Math.max(2, String(posts.length).length) };
   }
   return numberTable;
 }
 
 hexo.extend.helper.register('sphene_post_no', function(post) {
-  if (!post) return '';
+  if (!post || !(this.theme.numbering || {}).enable) return '';
   const { map, width } = postNumbers(this);
   const n = map.get(post._id);
   return n ? String(n).padStart(width, '0') : '';
@@ -54,7 +57,8 @@ hexo.extend.helper.register('sphene_post_no', function(post) {
 // group there gets no heading of its own.
 hexo.extend.helper.register('sphene_group_by_year', function(posts) {
   const list = toArray(posts);
-  if (this.page.year) return [{ year: null, posts: list }];
+  const options = this.theme.post_list || {};
+  if (!options.group_by_year || this.page.year) return [{ year: null, posts: list }];
   const groups = [];
   for (const post of list) {
     const year = zoned(this, post.date).year();
@@ -65,9 +69,18 @@ hexo.extend.helper.register('sphene_group_by_year', function(posts) {
   return groups;
 });
 
-hexo.extend.helper.register('sphene_summary', (post, length = 120) => {
-  const text = htmlToText(post.description || post.excerpt || post.content);
-  return truncate(text, length);
+const SUMMARY_SOURCES = {
+  auto: post => post.description || post.excerpt || post.content,
+  description: post => post.description,
+  excerpt: post => post.excerpt,
+  content: post => post.content
+};
+
+hexo.extend.helper.register('sphene_summary', function(post) {
+  const options = this.theme.post_list || {};
+  const source = SUMMARY_SOURCES[pick(options.summary, 'auto')];
+  if (!source) return '';
+  return truncate(htmlToText(source(post)), positiveNumber(options.summary_length, 120));
 });
 
 // Hexo stores a category chain from parent to child; the child is the most specific.
@@ -136,20 +149,56 @@ hexo.extend.helper.register('sphene_category_rows', function() {
   return rows;
 });
 
-// Returns '' when the post has fewer than two headings, where a table of
-// contents would only repeat the single heading.
+// Front-matter `toc: true` or `toc: false` overrides post.toc.enable for one post.
 hexo.extend.helper.register('sphene_toc', function(post) {
-  const options = this.theme.toc || {};
-  if (!options.enable || post.toc === false) return '';
+  const options = (this.theme.post && this.theme.post.toc) || {};
+  const enabled = typeof post.toc === 'boolean' ? post.toc : options.enable;
+  if (!enabled) return '';
   const html = this.toc(post.content, {
     class: 'toc',
     list_number: false,
-    max_depth: options.max_depth || 3
+    max_depth: positiveNumber(options.max_depth, 3)
   });
-  return (html.match(/<li /g) || []).length >= 2 ? html : '';
+  const minimum = isBlank(options.min_headings) ? 2 : Number(options.min_headings);
+  return html && (html.match(/<li /g) || []).length >= minimum ? html : '';
+});
+
+// Attributes for the table of contents navigation: lower-roman is the
+// stylesheet default, none hides the counters, any other list-style-type
+// keyword replaces it.
+hexo.extend.helper.register('sphene_toc_style', function() {
+  const toc = (this.theme.post && this.theme.post.toc) || {};
+  const style = isBlank(toc.numbering) || toc.numbering === false ? 'none' : String(toc.numbering).trim();
+  if (style === 'none') return ' data-numbering="none"';
+  if (style === 'lower-roman' || !/^[a-z][a-z-]*$/.test(style)) return '';
+  return ` style="--toc-counter: ${style}"`;
 });
 
 // ISO 8601 with the offset of the zone the dates are shown in.
 hexo.extend.helper.register('sphene_datetime', function(date) {
   return zoned(this, date).locale('en').format('YYYY-MM-DDTHH:mm:ssZ');
+});
+
+// Returns `updated` only when it falls on a later calendar day than `date`.
+hexo.extend.helper.register('sphene_updated', function(post) {
+  if (!post.updated || !post.date) return null;
+  const day = date => zoned(this, date).locale('en').format('YYYY-MM-DD');
+  return day(post.updated) > day(post.date) ? post.updated : null;
+});
+
+// Front-matter `copyright: false` hides the notice on one post and `true`
+// shows it when post.copyright.enable is off; `license` and `license_url`
+// replace the defaults for that post.
+hexo.extend.helper.register('sphene_copyright', function() {
+  const options = (this.theme.post && this.theme.post.copyright) || {};
+  const { page, config } = this;
+  const enabled = typeof page.copyright === 'boolean' ? page.copyright : options.enable;
+  if (!enabled) return null;
+  const ownLicense = !isBlank(page.license);
+  return {
+    author: options.author === false ? '' : String(pick(options.author, config.author || '')),
+    link: options.link === false ? '' : this.sphene_canonical(),
+    license: String(ownLicense ? page.license : pick(options.license, '')),
+    license_url: String(ownLicense ? pick(page.license_url, '') : pick(options.license_url, ''))
+  };
 });

@@ -18,6 +18,7 @@ title:
 date:
   long: MMM D, YYYY
   short: MM · DD
+  list: YYYY · MM · DD
   year: YYYY
   month: MMMM YYYY
 
@@ -60,6 +61,11 @@ code:
 not_found:
   message: The page you are looking for does not exist. It may have been moved or removed.
   home: Back to the front page
+
+copyright:
+  author: AUTHOR
+  link: LINK
+  license: LICENSE
 
 footer:
   powered: Powered by %s

@@ -1,24 +1,25 @@
 # Sphene theme configuration.
-# Override any key in the site's _config.sphene.yml instead of editing this file.
+# Override keys in the site's _config.sphene.yml instead of editing this file.
+# Objects there are merged into these defaults key by key; menu and
+# fonts.families are replaced whole. An empty value turns an option off.
 
-# Header logo image, a path under the site root; empty shows no logo.
+# ---------------------------------------------------------------
+# Site identity
+# ---------------------------------------------------------------
+
 logo:
+  # Header image left of the site title, a path under the site root or a URL; empty shows none.
+  image:
+  # Displayed width in pixels on wide screens; narrow screens scale it down.
+  width: 58
+  # Displayed height in pixels on wide screens.
+  height: 58
 
-# Header navigation as `label key under menu in languages/*.yml: path`; a menu in _config.sphene.yml replaces this one.
-menu:
-  home: /
-  categories: /categories/
-  archives: /archives/
-  about: /about/
-
-# Posts per home page; replaces index_generator.per_page of the site.
-per_page: 10
-
-fonts:
-  # Load Noto Serif SC, Cormorant Garamond and Inter from a web font service; false uses installed fonts only.
-  web: true
-  # Base URL of a Google Fonts compatible CSS service.
-  host: https://fonts.googleapis.com
+subtitle:
+  # Where the site subtitle from _config.yml appears: all, home or none.
+  display: all
+  # Break the subtitle into lines at each <br>; false joins the lines with a space.
+  line_breaks: false
 
 favicon:
   # Multi-size icon file for legacy browsers.
@@ -27,35 +28,169 @@ favicon:
   png32: /favicon-32x32.png
   # 16x16 PNG icon.
   png16: /favicon-16x16.png
+  # SVG icon, preferred by browsers that support it.
+  svg:
   # Icon used by iOS home screen bookmarks.
   apple_touch_icon: /favicon.png
+  # Web app manifest.
+  manifest:
+
+# Colour of the browser toolbar on mobile; empty leaves the browser default.
+theme_color: "#f5f0e6"
+
+# ---------------------------------------------------------------
+# Navigation
+# ---------------------------------------------------------------
+
+# Header links in order, as `key: path` or `key: {url, label, new_tab}`; a menu in _config.sphene.yml replaces this one.
+menu:
+  home: /
+  categories: /categories/
+  archives: /archives/
+  about: /about/
+
+# ---------------------------------------------------------------
+# Post lists: home, archive, category and tag pages
+# ---------------------------------------------------------------
+
+index:
+  # Posts per home page; replaces index_generator.per_page of the site; empty keeps the site's value.
+  per_page: 10
+
+post_list:
+  # Summary under each title: auto (description, then excerpt, then content), description, excerpt, content or none.
+  summary: auto
+  # Longest summary in characters before it is cut with an ellipsis.
+  summary_length: 120
+  # Group posts under year headings; dates then show month and day only.
+  group_by_year: true
+  # Show each post's category.
+  category: true
+  # Show each post's date.
+  date: true
+
+numbering:
+  # Number posts in lists, on post pages and in the previous and next links.
+  enable: true
+  # Which post is number 01: oldest or newest.
+  from: oldest
+
+# ---------------------------------------------------------------
+# Post pages
+# ---------------------------------------------------------------
+
+post:
+  toc:
+    # Show the table of contents; front-matter `toc: false` or `toc: true` overrides it per post.
+    enable: true
+    # Deepest heading level listed.
+    max_depth: 3
+    # Fewest headings a post needs before the table of contents appears.
+    min_headings: 2
+    # Counter style of top-level entries, any CSS list-style-type such as lower-roman or decimal; none hides them.
+    numbering: lower-roman
+  # Enlarge the first letter of a post that opens with a paragraph; front-matter `drop_cap: false` turns it off per post.
+  drop_cap: true
+  meta:
+    # Show the category above the title.
+    category: true
+    # Show the publication date.
+    date: true
+    # Show the updated date when it falls on a later day than the publication date.
+    updated: false
+    # Show the tags.
+    tags: true
+  reading:
+    # Show the estimated reading time.
+    enable: true
+    # Show the character and word counts under the reading time.
+    counts: true
+    # Chinese, Japanese and Korean characters read per minute.
+    cjk_per_minute: 300
+    # Words in other scripts read per minute.
+    words_per_minute: 200
+  # Show links to the previous and next posts.
+  nav: true
+  copyright:
+    # Show a licence notice under each post; front-matter `copyright: false` or `true` overrides it per post.
+    enable: false
+    # Licence name; front-matter `license` replaces it per post.
+    license: CC BY-NC-SA 4.0
+    # Licence link; front-matter `license_url` replaces it per post.
+    license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    # Author named in the notice; empty uses author from _config.yml, false leaves the line out.
+    author:
+    # Show the post's own address in the notice.
+    link: true
+
+# ---------------------------------------------------------------
+# Code, math and search
+# ---------------------------------------------------------------
+
+code:
+  # Add a copy button to code blocks.
+  copy_button: true
+  # Wrap long lines instead of scrolling them horizontally.
+  wrap: false
+
+mathjax:
+  # Load MathJax where front-matter has `mathjax: true`.
+  enable: true
+  # MathJax 3 component such as tex-mml-chtml.js; point it at a mirror if jsDelivr is slow for your readers.
+  src: https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
+  # Load MathJax on every post and page, whatever the front-matter says.
+  every_page: false
+
+search:
+  # Show the search button and dialog; requires hexo-generator-searchdb in the site.
+  enable: true
+  # Open the dialog with "/" and with Ctrl+K or Cmd+K.
+  hotkey: true
+  # Most results listed for one query.
+  max_results: 30
+
+# ---------------------------------------------------------------
+# Typography and colour
+# ---------------------------------------------------------------
+
+fonts:
+  # Load the families below from a web font service; false uses installed fonts only.
+  web: true
+  # Base URL of a Google Fonts compatible css2 service; change it to use a mirror.
+  host: https://fonts.googleapis.com
+  # Family specs requested from the service; a list in _config.sphene.yml replaces this one.
+  families:
+    - Cormorant+Garamond:ital,wght@0,500;0,600;1,500
+    - Inter:wght@400;600
+    - Noto+Serif+SC:wght@400;600;900
+  # CSS font-family for body text; empty keeps the theme's stack.
+  serif:
+  # CSS font-family for the site title, numbers and dates; empty keeps the theme's stack.
+  display:
+  # CSS font-family for navigation, labels and metadata; empty keeps the theme's stack.
+  sans:
+  # CSS font-family for code; empty keeps the theme's stack.
+  mono:
+
+style:
+  # Accent colour of links, numbers and highlights; empty keeps #c0261c.
+  accent:
+  # Page background colour; empty keeps #f5f0e6.
+  paper:
+  # Text colour; empty keeps #1f1b18.
+  ink:
+  # Widest the page content grows, e.g. 1320px; the post text column is about half of it.
+  content_width:
+
+# ---------------------------------------------------------------
+# Search engines, analytics and footer
+# ---------------------------------------------------------------
 
 # Google Search Console token for the google-site-verification meta tag; empty omits it.
 google_site_verification:
 
 # Baidu Tongji site ID; empty omits the tracking code.
 baidu_analytics:
-
-toc:
-  # Show the table of contents on posts; front-matter `toc: false` turns it off per post.
-  enable: true
-  # Deepest heading level listed.
-  max_depth: 3
-
-reading:
-  # Chinese, Japanese and Korean characters read per minute.
-  cjk_per_minute: 300
-  # Words in other scripts read per minute.
-  words_per_minute: 200
-
-# Show the search button and dialog; requires hexo-generator-searchdb in the site.
-search: true
-
-# Add a copy button to code blocks.
-copy_button: true
-
-# MathJax script, loaded only on pages whose front-matter has `mathjax: true`.
-mathjax: https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
 
 footer:
   # First year shown in the copyright line; empty shows only the current year.

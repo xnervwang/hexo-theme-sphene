@@ -1,0 +1,69 @@
+'use strict';
+
+// Hexo deep-merges _config.sphene.yml over the theme defaults, and its array
+// merge keeps the default items, so a site could never remove an entry. These
+// options are taken from the site whole when the site sets them.
+const REPLACED_PATHS = [
+  ['menu'],
+  ['fonts', 'families']
+];
+
+function getPath(obj, path) {
+  let value = obj;
+  for (const key of path) {
+    if (value === null || typeof value !== 'object' || !Object.prototype.hasOwnProperty.call(value, key)) return undefined;
+    value = value[key];
+  }
+  return value;
+}
+
+function setPath(obj, path, value) {
+  let target = obj;
+  for (const key of path.slice(0, -1)) {
+    if (target[key] === null || typeof target[key] !== 'object') target[key] = {};
+    target = target[key];
+  }
+  target[path[path.length - 1]] = value;
+}
+
+function applyReplacedPaths(themeConfig, siteThemeConfig) {
+  if (!siteThemeConfig) return;
+  for (const path of REPLACED_PATHS) {
+    const own = getPath(siteThemeConfig, path);
+    if (own !== undefined) setPath(themeConfig, path, own);
+  }
+}
+
+// An empty YAML value arrives as null; options documented as "empty keeps the
+// default" go through this so that null, '' and undefined behave the same.
+function isBlank(value) {
+  return value === undefined || value === null || value === '';
+}
+
+function pick(value, fallback) {
+  return isBlank(value) ? fallback : value;
+}
+
+function positiveNumber(value, fallback) {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+}
+
+// Values written into a <style> block must not be able to end the declaration
+// or the element.
+const UNSAFE_CSS = /[;{}<>\\]|\/\*/;
+
+function cssValue(value) {
+  if (isBlank(value)) return '';
+  const str = String(value).trim();
+  return str && !UNSAFE_CSS.test(str) ? str : '';
+}
+
+function cssLength(value) {
+  if (isBlank(value)) return '';
+  if (typeof value === 'number') return value > 0 ? value + 'px' : '';
+  const str = String(value).trim();
+  return /^\d+(?:\.\d+)?(?:px|rem|em|ch|vw|%)$/.test(str) ? str : '';
+}
+
+module.exports = { REPLACED_PATHS, getPath, applyReplacedPaths, isBlank, pick, positiveNumber, cssValue, cssLength };

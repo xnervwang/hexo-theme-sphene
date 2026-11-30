@@ -100,10 +100,10 @@
 
 // The drop cap only applies when the article opens with a paragraph, and that
 // paragraph contains the float so a one-line opening does not push into the next block.
-.post-body > p:first-child
+.post-body.drop-cap > p:first-child
   display: flow-root
 
-.post-body > p:first-child::first-letter
+.post-body.drop-cap > p:first-child::first-letter
   float: left
   margin: 6px 10px 0 0
   font-size: 66px
@@ -146,8 +146,10 @@
     display: flex
     gap: 8px
     padding: 3px 0
+  &[data-numbering="none"] > .toc > .toc-item > .toc-link::before
+    display: none
   > .toc > .toc-item > .toc-link::before
-    content: counter(toc, lower-roman)
+    content: counter(toc, var(--toc-counter))
     flex: none
     width: 24px
     font-family: var(--font-display)
@@ -184,7 +186,7 @@
 
 .post-nav
   grid-column: 3 / 10
-  grid-row: 4
+  grid-row: 5
   display: grid
   grid-template-columns: 1fr 1fr
   gap: 24px
@@ -228,6 +230,39 @@
   line-height: 1.5
   color: var(--ink)
   transition: color .15s
+
+.post-copyright
+  grid-column: 3 / 10
+  grid-row: 4
+  margin-top: 40px
+  padding: 14px 18px
+  border: 1px solid var(--rule)
+  font-family: var(--font-sans)
+  font-size: 12.5px
+  line-height: 1.8
+  color: var(--ink-soft)
+  dl
+    margin: 0
+  .copyright-item
+    display: flex
+    gap: 14px
+    min-width: 0
+  dt
+    flex: none
+    width: 5.2em
+    font-size: 10.5px
+    font-weight: 600
+    letter-spacing: .18em
+    line-height: 2.1
+    color: var(--muted)
+  dd
+    margin: 0
+    min-width: 0
+    overflow-wrap: anywhere
+  a
+    border-bottom: 1px solid var(--rule)
+    &:hover
+      border-bottom-color: var(--accent)
 
 // A page whose title is hidden starts its text right under the header rule.
 .page.untitled .page-body

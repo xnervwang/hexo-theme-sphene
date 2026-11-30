@@ -145,17 +145,7 @@
       activate(found ? found.id : null);
     }
 
-    var pending = false;
-    window.addEventListener('scroll', function() {
-      if (pending) return;
-      pending = true;
-      window.requestAnimationFrame(function() {
-        pending = false;
-        update();
-      });
-    }, { passive: true });
-    window.addEventListener('resize', update);
-    update();
+    onScroll(update);
   }
 
   function htmlToText(html) {
@@ -198,7 +188,7 @@
     return count;
   }
 
-  function search(entries, query) {
+  function search(entries, query, limit) {
     var terms = query.toLowerCase().split(/\s+/).filter(Boolean);
     if (!terms.length) return [];
     var results = [];
@@ -213,7 +203,7 @@
       results.push({ entry: entry, score: score });
     });
     results.sort(function(a, b) { return b.score - a.score; });
-    return results.slice(0, 30).map(function(result) { return result.entry; });
+    return results.slice(0, limit).map(function(result) { return result.entry; });
   }
 
   // Builds text and <mark> nodes instead of HTML so that indexed content is never parsed as markup.
@@ -299,7 +289,7 @@
         return;
       }
       var terms = query.toLowerCase().split(/\s+/).filter(Boolean);
-      var results = search(entries, query);
+      var results = search(entries, query, strings.limit || 30);
       status.textContent = results.length ? strings.hits.replace('%s', results.length) : strings.empty;
       results.forEach(function(entry) {
         var item = document.createElement('li');
@@ -369,7 +359,9 @@
       if (index === -1) input.focus(); else items[index].focus();
     });
 
+    if (!strings.hotkey) return;
     document.addEventListener('keydown', function(event) {
+      if (event.isComposing) return;
       var target = event.target;
       var typing = target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
       var shortcut = (event.key === 'k' || event.key === 'K') && (event.metaKey || event.ctrlKey);
@@ -380,7 +372,34 @@
     });
   }
 
+  // With code.wrap the stylesheet numbers lines with a counter; a block whose
+  // gutter starts at another number (Hexo's first_line) gets its offset here.
+  function setupWrappedCode() {
+    if (!config.wrap) return;
+    toArray(document.querySelectorAll('.prose figure.highlight td.gutter')).forEach(function(gutter) {
+      var first = parseInt((gutter.querySelector('.line') || gutter).textContent, 10);
+      var code = gutter.parentNode.querySelector('td.code pre');
+      if (code && first > 1) code.style.setProperty('--line-start', String(first - 1));
+    });
+  }
+
+  function onScroll(callback) {
+    var pending = false;
+    var run = function() {
+      pending = false;
+      callback();
+    };
+    window.addEventListener('scroll', function() {
+      if (pending) return;
+      pending = true;
+      window.requestAnimationFrame(run);
+    }, { passive: true });
+    window.addEventListener('resize', callback);
+    callback();
+  }
+
   setupCopyButtons();
+  setupWrappedCode();
   setupToc();
   setupSearch();
 })();

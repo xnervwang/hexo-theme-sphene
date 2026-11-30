@@ -34,8 +34,11 @@ button
   font: inherit
   color: inherit
 
+// Tints of the accent are mixed from --accent so that a site colour carries
+// over; browsers without color-mix() keep the first declaration.
 ::selection
-  background: var(--selection)
+  background: rgba(192, 38, 28, .16)
+  background: unquote('color-mix(in srgb, var(--accent) 16%, transparent)')
 
 :focus-visible
   outline: 2px solid var(--accent)
@@ -45,7 +48,7 @@ button
   margin: 0 .7em
 
 .wrap
-  max-width: 1320px
+  max-width: var(--content-width)
   margin: 0 auto
   padding: 0 56px
   +wide-down()

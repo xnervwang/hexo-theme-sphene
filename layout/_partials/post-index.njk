@@ -1,15 +1,21 @@
 {#- Expects `index_posts`: the posts to list, newest first. #}
-<div class="post-index">
-{%- for group in sphene_group_by_year(index_posts) %}
+{%- set list = theme.post_list or {} %}
+{%- set numbered = theme.numbering and theme.numbering.enable %}
+{%- set groups = sphene_group_by_year(index_posts) %}
+{#- Without year headings the year moves into each date, except on year archives whose title is the year. #}
+{%- set date_format = __('date.short') if (groups[0] and groups[0].year) or page.year else __('date.list') %}
+<div class="post-index{% if not numbered %} no-number{% endif %}{% if not list.category %} no-category{% endif %}{% if not list.date %} no-date{% endif %}">
+{%- for group in groups %}
 <section class="year-group">
   {%- if group.year %}
   <h2 class="year-label">{{ group.year }}</h2>
   {%- endif %}
   <ul class="entries">
     {%- for post in group.posts %}
-    {%- set category = sphene_leaf_category(post) %}
     <li class="entry">
+      {%- if numbered %}
       <span class="entry-no">{{ sphene_post_no(post) }}</span>
+      {%- endif %}
       <div class="entry-main">
         <h3 class="entry-title"><a href="{{ url_for(post.path) }}">{{ (post.title or post.slug) | e }}</a></h3>
         {%- set summary = sphene_summary(post) %}
@@ -17,8 +23,13 @@
         <p class="entry-summary">{{ summary | e }}</p>
         {%- endif %}
       </div>
+      {%- if list.category %}
+      {%- set category = sphene_leaf_category(post) %}
       <span class="entry-category">{% if category %}<a href="{{ url_for(category.path) }}">{{ category.name | e }}</a>{% endif %}</span>
-      <time class="entry-date" datetime="{{ sphene_datetime(post.date) }}">{{ date(post.date, __('date.short')) }}</time>
+      {%- endif %}
+      {%- if list.date %}
+      <time class="entry-date" datetime="{{ sphene_datetime(post.date) }}">{{ date(post.date, date_format) }}</time>
+      {%- endif %}
     </li>
     {%- endfor %}
   </ul>

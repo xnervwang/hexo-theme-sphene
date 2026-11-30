@@ -22,12 +22,12 @@
   flex: none
   img
     display: block
-    width: 58px
-    height: 58px
+    width: var(--logo-width)
+    height: var(--logo-height)
     object-fit: contain
     +narrow-down()
-      width: 40px
-      height: 40px
+      width: calc(var(--logo-width) * .69)
+      height: calc(var(--logo-height) * .69)
 
 .brand-text
   min-width: 0
