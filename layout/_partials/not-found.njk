@@ -5,7 +5,7 @@
     <p class="not-found-message">{{ __('not_found.message') }}</p>
     <p><a class="not-found-home" href="{{ url_for('/') }}">{{ __('not_found.home') }}</a></p>
     {%- if page.content and page.content.trim() %}
-    <div class="not-found-body prose">{{ page.content }}</div>
+    <div class="not-found-body prose"{{ sphene_content_attrs(page) }}>{{ page.content }}</div>
     {%- endif %}
   </div>
 </section>

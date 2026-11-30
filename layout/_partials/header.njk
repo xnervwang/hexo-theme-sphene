@@ -27,5 +27,15 @@
       <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="6.75" cy="6.75" r="5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
     </button>
     {%- endif %}
+    {#- Each language is named in itself, and the links carry hreflang so that pages of other languages leave them pointing across. #}
+    {%- set languages = sphene_languages() %}
+    {%- if languages.length %}
+    <span class="nav-lang" role="group" aria-label="{{ __('language.label') | e }}">
+      {%- for item in languages %}{% if not loop.first %}<span class="sep" aria-hidden="true">/</span>{% endif %}
+      {%- if item.current %}<span class="is-current" lang="{{ item.tag | e }}" title="{{ item.name | e }}" aria-current="true">{{ item.short | e }}</span>
+      {%- else %}<a href="{{ item.href | e }}" hreflang="{{ item.tag | e }}" lang="{{ item.tag | e }}" title="{{ item.name | e }}" data-sphene-lang="{{ item.lang | e }}">{{ item.short | e }}</a>{% endif %}
+      {%- endfor -%}
+    </span>
+    {%- endif %}
   </nav>
 </header>

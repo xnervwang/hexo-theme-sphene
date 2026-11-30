@@ -21,11 +21,16 @@
 {% include '_partials/not-found.njk' %}
 {%- else %}
 {%- set giscus = sphene_giscus() %}
+{%- set only = sphene_lang_only(page) %}
+{%- set own_text = sphene_content_attrs(page) %}
 <article class="page meta-{{ sphene_post_layout().meta }}{% if page.hidden_title %} untitled{% endif %}">
-  {%- if page.title %}
-  <h1 class="page-title{% if page.hidden_title %} visually-hidden{% endif %}">{{ page.title | e }}</h1>
+  {%- if only %}
+  <p class="post-kicker"><span class="lang-only">{{ only | e }}</span></p>
   {%- endif %}
-  <div class="page-body prose">{{ page.content }}</div>
+  {%- if page.title %}
+  <h1 class="page-title{% if page.hidden_title %} visually-hidden{% endif %}"{{ own_text }}>{{ page.title | e }}</h1>
+  {%- endif %}
+  <div class="page-body prose"{{ own_text }}>{{ page.content }}</div>
   {%- if giscus %}
   {% include '_partials/comments.njk' %}
   {%- endif %}

@@ -41,15 +41,17 @@ function absolute(src, base) {
 }
 
 // The share image is the front-matter `image` or `cover`, else the first
-// image in the post, else seo.image; relative paths resolve against the page.
+// image in the post, else seo.image; relative paths resolve against the page,
+// or for the copy of a post in another language, the post it shows.
 function shareImage(ctx, pageUrl) {
   const { page } = ctx;
+  const owner = isBlank(page.sphene_asset_path) ? pageUrl : ctx.full_url_for(page.sphene_asset_path);
   const own = page.image || page.cover;
-  if (!isBlank(own)) return absolute(String(own).startsWith('/') ? ctx.full_url_for(String(own)) : String(own), pageUrl);
+  if (!isBlank(own)) return absolute(String(own).startsWith('/') ? ctx.full_url_for(String(own)) : String(own), owner);
   if ((ctx.is_post() || ctx.is_page()) && page.content) {
     const match = /<img\b[^>]*?\ssrc=["']([^"']+)["']/i.exec(page.content);
     if (match && !match[1].startsWith('data:')) {
-      return absolute(match[1].startsWith('/') ? ctx.full_url_for(match[1]) : match[1], pageUrl);
+      return absolute(match[1].startsWith('/') ? ctx.full_url_for(match[1]) : match[1], owner);
     }
   }
   const fallback = (ctx.theme.seo || {}).image;

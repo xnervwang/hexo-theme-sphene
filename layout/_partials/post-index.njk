@@ -1,7 +1,7 @@
 {#- Expects `index_posts`: the posts to list, newest first. #}
 {#- The thumbnail repeats the title link, so it is kept out of the tab order and away from screen readers. #}
-{%- macro entry_thumb(post, thumb) -%}
-<a class="entry-thumb{% if thumb.placeholder %} is-placeholder{% endif %}" href="{{ url_for(post.path) }}" tabindex="-1" aria-hidden="true"><img src="{{ thumb.src | e }}" alt="{{ (post.title or post.slug) | e }}" loading="lazy" decoding="async"></a>
+{%- macro entry_thumb(post, thumb, own_text) -%}
+<a class="entry-thumb{% if thumb.placeholder %} is-placeholder{% endif %}" href="{{ url_for(post.path) }}" tabindex="-1" aria-hidden="true"{{ own_text }}><img src="{{ thumb.src | e }}" alt="{{ (post.title or post.slug) | e }}" loading="lazy" decoding="async"></a>
 {%- endmacro %}
 {%- set list = theme.post_list or {} %}
 {%- set numbered = theme.numbering and theme.numbering.enable %}
@@ -21,21 +21,23 @@
   <ul class="entries">
     {%- for post in group.posts %}
     {%- set thumb = sphene_thumbnail(post) %}
+    {%- set own_text = sphene_content_attrs(post) %}
+    {%- set only = sphene_lang_only(post) %}
     <li class="entry{% if thumb %} has-thumb thumb-{{ thumb_position }}{% endif %}">
       {%- if thumb and thumb_position == 'card' %}
-      {{ entry_thumb(post, thumb) }}
+      {{ entry_thumb(post, thumb, own_text) }}
       {%- endif %}
       {%- if numbered %}
       <span class="entry-no">{{ sphene_post_no(post) }}</span>
       {%- endif %}
       <div class="entry-main">
-        <h3 class="entry-title"><a href="{{ url_for(post.path) }}">{{ (post.title or post.slug) | e }}</a></h3>
+        <h3 class="entry-title"><a href="{{ url_for(post.path) }}"{{ own_text }}>{{ (post.title or post.slug) | e }}</a>{% if only %}<span class="entry-lang">{{ only | e }}</span>{% endif %}</h3>
         {%- set summary = sphene_summary(post) %}
         {%- if summary %}
-        <p class="entry-summary">{{ summary | e }}</p>
+        <p class="entry-summary"{{ own_text }}>{{ summary | e }}</p>
         {%- endif %}
         {%- if thumb and thumb_position != 'card' %}
-        {{ entry_thumb(post, thumb) }}
+        {{ entry_thumb(post, thumb, own_text) }}
         {%- endif %}
       </div>
       {%- if category_column %}

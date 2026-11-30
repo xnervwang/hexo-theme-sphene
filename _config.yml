@@ -50,6 +50,41 @@ menu:
   about: /about/
 
 # ---------------------------------------------------------------
+# Languages: a copy of the whole site for each language after the first
+# ---------------------------------------------------------------
+
+i18n:
+  # Build a copy of every page for each language after the default; off, the keys below are ignored.
+  enable: false
+  # Languages of the site, each with a file in languages/; empty takes language from the site's _config.yml.
+  languages:
+  # Language whose pages keep the addresses without a prefix; empty uses the first of languages.
+  default:
+  # Address prefix of each other language; a language missing here uses its code in lower case.
+  prefix:
+    zh-TW: zh-tw
+    en: en
+  # Ending of a post's file name that makes it the translation of the post named without it.
+  pair_suffix:
+    zh-TW: _tw
+    en: _en
+  # OpenCC conversion that writes a language's text from the default language: s2twp, s2tw, s2t, s2hk and the others opencc-js knows; false turns it off. Needs opencc-js in the site.
+  convert:
+    zh-TW: s2twp
+  # Tag written into <html lang> and hreflang where the language code is not the clearest one, e.g. the script of Chinese.
+  html_lang:
+    zh-CN: zh-Hans
+    zh-TW: zh-Hant
+  # Browser languages each language takes, matched as a prefix; a language left out takes its code and its first subtag.
+  match:
+    zh-CN: [zh-CN, zh-SG, zh-Hans, zh]
+    zh-TW: [zh-TW, zh-HK, zh-MO, zh-Hant]
+  # On a first visit to a home page, switch to the browser's first language; other pages open in the language of their address.
+  auto_detect: true
+  # Keep the reader's choice from the language switch across visits; false keeps it only until the tab is closed.
+  remember: true
+
+# ---------------------------------------------------------------
 # Post lists: home, archive, category and tag pages
 # ---------------------------------------------------------------
 

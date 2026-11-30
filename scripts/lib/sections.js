@@ -1,7 +1,8 @@
 'use strict';
 
-const { getPath, isBlank } = require('./config');
-const { toArray, routePath } = require('./lists');
+const { getPath, isBlank, pick } = require('./config');
+const { toArray, routePath, groupedLists } = require('./lists');
+const i18n = require('./i18n');
 
 // Front-matter keys that set one option for one post. Only a boolean counts;
 // any other value leaves the option to the section and the theme.
@@ -110,10 +111,13 @@ function orderedCategories(hexo, post) {
 
 // The section a post belongs to: front-matter `section`, else the first of
 // its categories that a section lists, else sections.default. Standalone
-// pages and sites without sections get null.
+// pages and sites without sections get null. A translation, and the page of
+// a post in another language, take the section of the default-site post.
 function sectionOf(hexo, post) {
   const { items, byKey, byCategory, fallback } = sections(hexo);
   if (!items.length || !post || !post._id) return null;
+  const article = i18n.articleOf(hexo, post);
+  if (article && article.base !== post) post = article.base;
   if (state.members.has(post._id)) return state.members.get(post._id);
   let section = null;
   if (hexo.model('Post').findById(post._id)) {
@@ -147,4 +151,28 @@ function option(hexo, post, path, fallback) {
   return value === undefined ? fallback : value;
 }
 
-module.exports = { load, sections, sectionOf, option };
+// The list pages of every section for `posts`, at the section paths passed
+// through `place` (the identity on the default site).
+function listPages(hexo, posts, config, place) {
+  const { items } = sections(hexo);
+  if (!items.length) return [];
+  const index = config.index_generator || {};
+  const sorted = posts.sort(index.order_by || '-date');
+  sorted.data.sort((a, b) => (b.sticky || 0) - (a.sticky || 0));
+  const perPage = Number(pick(index.per_page, pick(config.per_page, 10)));
+  return groupedLists(
+    sorted,
+    post => {
+      const section = sectionOf(hexo, post);
+      return section ? section.key : null;
+    },
+    items.map(section => ({ key: section.key, path: section.path && place(section.path), data: { section: section.key } })),
+    {
+      perPage: Number.isFinite(perPage) && perPage >= 0 ? perPage : 10,
+      dir: isBlank(config.pagination_dir) ? 'page' : String(config.pagination_dir),
+      layout: ['index', 'archive']
+    }
+  );
+}
+
+module.exports = { load, sections, sectionOf, option, listPages };

@@ -23,7 +23,13 @@
     "hexo-renderer-stylus": "^3.0.1"
   },
   "peerDependencies": {
-    "hexo": ">=8.0.0"
+    "hexo": ">=8.0.0",
+    "opencc-js": "^1.4.2"
+  },
+  "peerDependenciesMeta": {
+    "opencc-js": {
+      "optional": true
+    }
   },
   "engines": {
     "node": ">=20.19.0"

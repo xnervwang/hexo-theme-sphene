@@ -3,6 +3,7 @@
 
 const { isBlank, pick, localized } = require('../lib/config');
 const sections = require('../lib/sections');
+const i18n = require('../lib/i18n');
 
 const ABSOLUTE_URL = /^(?:[a-z][a-z0-9+.-]*:)?\/\//i;
 const FIRST_IMAGE = /<img\b[^>]*?\ssrc=["']([^"']+)["']/i;
@@ -11,7 +12,7 @@ const POSITIONS = ['left', 'right', 'card'];
 function view(ctx, section) {
   return {
     key: section.key,
-    label: localized(section.label, ctx.page.lang) || section.key,
+    label: localized(section.label, ctx.page.lang, i18n.settings(hexo).default) || section.key,
     path: section.path,
     url: section.path ? ctx.url_for('/' + section.path) : ''
   };
@@ -55,12 +56,13 @@ function list(value) {
 }
 
 // Front-matter values are site paths or URLs; an image in the text keeps the
-// address it has there, resolved against the post when it is relative.
+// address it has there, resolved against the post when it is relative. The
+// copy of a post in another language resolves against the post it shows.
 function address(ctx, post, src, fromText) {
   const value = String(src).trim();
   if (ABSOLUTE_URL.test(value) || /^data:/i.test(value)) return value;
   if (value.startsWith('/')) return fromText ? value : ctx.url_for(value);
-  return ctx.url_for(String(post.path || '').replace(/[^/]*$/, '') + value);
+  return ctx.url_for(String(post.sphene_asset_path || post.path || '').replace(/[^/]*$/, '') + value);
 }
 
 // The thumbnail of a post in a list, as { src, placeholder }, or null when

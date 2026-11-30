@@ -5,6 +5,7 @@ const { applyReplacedPaths, getPath, isBlank, BAIDU_ID, GA4_ID } = require('../l
 const custom = require('../lib/custom');
 const tagsPage = require('../lib/tags');
 const sections = require('../lib/sections');
+const i18n = require('../lib/i18n');
 
 // Options with a fixed set of values; any other value falls back to the first.
 const CHOICES = [
@@ -59,6 +60,7 @@ hexo.extend.filter.register('before_generate', () => {
     }
   }
 
+  i18n.load(hexo);
   sections.load(hexo);
   const { byKey } = sections.sections(hexo);
   const menu = theme.menu || {};

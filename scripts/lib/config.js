@@ -10,7 +10,9 @@ const REPLACED_PATHS = [
   ['tags_page', 'exclude'],
   ['sections', 'items'],
   ['thumbnail', 'lookup'],
-  ['thumbnail', 'front_matter_keys']
+  ['thumbnail', 'front_matter_keys'],
+  ['i18n', 'languages'],
+  ['i18n', 'match']
 ];
 
 function getPath(obj, path) {
@@ -49,10 +51,14 @@ function pick(value, fallback) {
   return isBlank(value) ? fallback : value;
 }
 
-// A label is either one string or a map from language code to string.
-function localized(label, lang) {
+// A label is either one string or a map from language code to string. A
+// language missing from the map takes its primary subtag, then `fallback`,
+// then the first entry.
+function localized(label, lang, fallback) {
   if (isBlank(label) || typeof label !== 'object') return isBlank(label) ? '' : String(label);
-  return String(pick(label[lang], pick(label[String(lang).split('-')[0]], Object.values(label)[0] || '')));
+  const first = Object.values(label)[0] || '';
+  const own = isBlank(fallback) ? first : pick(label[fallback], first);
+  return String(pick(label[lang], pick(label[String(lang).split('-')[0]], own)));
 }
 
 function positiveNumber(value, fallback) {

@@ -10,13 +10,14 @@ A paper-toned, typography-first theme for [Hexo](https://hexo.io/).
 - Open Graph tags, site verification, Baidu Tongji, Google Analytics 4, Umami, Plausible and giscus, all off until configured
 - Back-to-top button, reading progress bar and click-to-enlarge images, written without libraries
 - Site files for extra `<head>` markup, markup before `</body>` and extra styles, kept out of the theme
-- Chinese and English interface text
+- Simplified Chinese, Traditional Chinese and English interface text, and an optional copy of the whole site in each language, with translated posts, OpenCC conversion, hreflang links and a language switch that remembers the reader's choice
 
 ## Requirements
 
 - Hexo 8 and Node.js 20.19 or later
 - Templates use the Nunjucks renderer built into Hexo; nothing to install
 - Styles need [hexo-renderer-stylus](https://github.com/hexojs/hexo-renderer-stylus) 3 or later
+- Converting a language's text with OpenCC (`i18n.convert`) needs [opencc-js](https://github.com/nk2028/opencc-js) 1.4 or later in the site: `npm install opencc-js`
 
 ## Install
 
@@ -48,7 +49,7 @@ Put overrides in `_config.sphene.yml` at the site root; do not edit the theme's 
 How the two files combine:
 
 - Hexo merges the site file into the theme defaults key by key, so a site sets only the keys it changes.
-- Hexo merges lists by appending, which would keep every default item. Sphene therefore takes `menu`, `fonts.families`, `footer.social`, `tags_page.exclude`, `sections.items`, `thumbnail.lookup` and `thumbnail.front_matter_keys` from the site file whole whenever the site sets them.
+- Hexo merges lists by appending, which would keep every default item. Sphene therefore takes `menu`, `fonts.families`, `footer.social`, `tags_page.exclude`, `sections.items`, `thumbnail.lookup`, `thumbnail.front_matter_keys`, `i18n.languages` and `i18n.match` from the site file whole whenever the site sets them.
 - An empty value (`key:`) overrides the default with nothing, which turns that option off; to keep a default, leave the key out.
 - `theme_config` in the site's `_config.yml` works the same way and wins over `_config.sphene.yml`.
 
@@ -93,6 +94,76 @@ analytics:
 - `{section: tech}` links to that section's list and takes the section's label unless the entry has its own; an unknown key is left out with a warning.
 - On a post page the entry of the post's section is marked as current; without one, the home entry is.
 - Absolute URLs open in a new tab unless `new_tab: false`; an entry set to `false` is left out.
+
+### Languages
+
+With `i18n.enable` the site gets a copy of every page for each language after the default one, under that language's prefix: the home page, section lists, archives by year and month, the tag and category pages, standalone pages, the not-found page and every post. The default language keeps its addresses.
+
+```yaml
+# _config.sphene.yml
+i18n:
+  enable: true
+  languages: [zh-CN, zh-TW, en]
+  default: zh-CN
+menu:
+  home: {url: /, label: {zh-CN: 首页, en: Home}}
+sections:
+  items:
+    - key: tech
+      label: {zh-CN: 技术, en: Tech}
+```
+
+| Option | Default | Notes |
+|---|---|---|
+| `i18n.enable` | `false` | Off, the theme builds the site as if this part did not exist |
+| `i18n.languages` | the site's `language` | Codes of `languages/*.yml` files; replaced whole by the site's list |
+| `i18n.default` | the first language | Language of the addresses without a prefix |
+| `i18n.prefix` | `zh-TW: zh-tw`, `en: en` | Prefix of each other language; a language left out uses its code in lower case |
+| `i18n.pair_suffix` | `zh-TW: _tw`, `en: _en` | File name ending that makes a post the translation of the post named without it |
+| `i18n.convert` | `zh-TW: s2twp` | OpenCC configuration that writes a language's text from the default language: `s2twp`, `s2tw`, `s2t`, `s2hk`, `s2hkp`, `t2s`, `tw2s`, `tw2sp`, `hk2s`, `hk2sp`, `t2tw`, `t2hk`, `tw2t`, `hk2t`; `false` turns it off |
+| `i18n.html_lang` | `zh-CN: zh-Hans`, `zh-TW: zh-Hant` | Tag written into `<html lang>`, `lang` attributes and hreflang; a language left out uses its code |
+| `i18n.match` | Simplified: `zh-CN`, `zh-SG`, `zh-Hans`, `zh`; Traditional: `zh-TW`, `zh-HK`, `zh-MO`, `zh-Hant` | Browser languages each language takes, as prefixes; a language left out takes its code and its first subtag; replaced whole by the site's map |
+| `i18n.auto_detect` | `true` | On a first visit, the home page follows the browser's first language |
+| `i18n.remember` | `true` | The reader's choice from the language switch holds across visits; `false` keeps it until the tab is closed |
+
+Translations:
+
+- A post is the translation of another when its front-matter sets `lang` to one of the other languages and `translation` to the other post's slug or file name, with or without `_posts/` and the extension. A post whose file name ends with a language's `pair_suffix` is the translation into that language of the post named without the suffix, unless its `lang` names another language.
+
+  ```yaml
+  title: A few notes on C++
+  lang: en
+  translation: cpp-notes.md
+  ```
+
+- A translation is published at the prefix of its language followed by the address of the post it translates, e.g. `/en/cpp-notes/`, together with its asset folder; the address its own file name would give is not generated.
+- The default site leaves translations out: its lists, previous and next links, feed, search index, sitemap and tag and category counts see only the posts they translate.
+- A post and its translations are one article. They share its number, date, tags, categories and section, so every language lists them in the same place and the tag and category pages match. A translation's own `tags`, `categories` and `date` are not used.
+- A language without a translation of a post shows the post converted when `i18n.convert` has that language, and in its own language otherwise. Such a page is noted as "Chinese only" (`language.only.<code>` in the language files), marks the text with `lang`, names the post's own page as canonical, carries `noindex` and is left out of the hreflang links.
+- A standalone page placed under a prefix, such as `source/en/about/index.md`, is that language's copy of the page at the same address; other pages are copied like posts.
+- Problems are reported when the site is built: a `translation` that names no post, a `translation` without a `lang` of another language, a second translation into the same language, a missing language file, or `i18n.convert` without opencc-js. A post that cannot be paired stays a post of its own.
+
+Addresses and links:
+
+- Every page of another language links to the copies in that language: the menu, lists, tags, pagination and the links in post text. A link whose text is its own address gets the new address as its text too. Links to files with no copy, such as the feed and downloads, stay as they are.
+- Tag and category addresses keep their names under the prefix, e.g. `/zh-tw/tags/数据库/`; converted pages change only the names shown.
+- `<html lang>` follows the page's language. Every indexable page lists its versions with `<link rel="alternate" hreflang>` and an `x-default` link to the default language.
+- Each other language gets its own search index at its prefix, e.g. `/en/search.xml`, written by the theme in the format of hexo-generator-searchdb. It holds the text that language's pages show, so a result opens the page it was found on, and the default index stays as the plugin writes it.
+- The feed and the sitemap from hexo-generator-feed and hexo-generator-sitemap cover the default language only; search engines find the other copies through hreflang.
+
+Converted text:
+
+- In a language with `i18n.convert`, the whole page is converted after it is rendered: post titles, summaries and text, the names of tags, categories, sections and menu entries that have no label in that language, and `alt`, `title` and meta descriptions. Interface text comes from that language's file.
+- Left unconverted: `<pre>`, `<code>`, `<kbd>`, `<samp>`, scripts, styles, SVG and MathML; URLs in text and every attribute that holds an address; TeX between `$`, `$$`, `\(` and `\[` on pages that load MathJax; elements with a `lang` of another language or the class `ignore-opencc`; and translations written in that language.
+- A converted page is a version of its own: it names itself as canonical and takes part in the hreflang links.
+
+The language switch and the reader's choice:
+
+- The header lists every language in its own name, from `language.short` and `language.name` in each language file, with the current one marked.
+- A click on it is kept in the browser's `localStorage`, or `sessionStorage` with `remember: false`. Every page opened afterwards in another language replaces itself with the chosen copy before it is drawn, so a shared link opens in the reader's language.
+- Without a kept choice, only the home pages follow the browser: the first of `navigator.languages` is matched against `i18n.match`, and a browser language matching none goes to English when the site has it, otherwise to the default language. Other pages open in the language of their address. This follows Google's advice for multilingual sites, which is a separate address for each language with hreflang links and no redirect by a guessed language: crawlers usually send no language preference, so a page that redirected would be indexed in one language only. A home page that redirects is the case `x-default` is meant for.
+- Crawlers are never redirected: the redirect is skipped when `navigator.webdriver` is set or the user agent contains `bot`, `crawl`, `spider`, `slurp`, `mediapartners`, `facebookexternalhit` or `preview`.
+- The not-found page does not redirect, since the address it shows is the one that was not found.
 
 ### Post lists
 
@@ -309,7 +380,8 @@ Run `hexo clean` after editing the `custom.style` file: Hexo caches the styleshe
 | `section` | Key of the section the post belongs to, whatever its categories |
 | `thumbnail` or `cover` | Thumbnail in lists where the post's section shows thumbnails; the keys are set by `thumbnail.front_matter_keys` |
 | `noindex: true` | `robots` meta set to `noindex`, no canonical link |
-| `lang` | Interface language of the page |
+| `lang` | Interface language of the page; with `i18n.enable`, the language the text is written in, while the address decides the interface |
+| `translation` | With `lang`, makes the post the translation of the post named here; see [Languages](#languages) |
 
 ## Notes at the end of a post
 
@@ -338,7 +410,8 @@ Tags and categories are sorted with names in Latin letters, digits and symbols f
 
 | Feature | Plugin | Site configuration |
 |---|---|---|
-| Search | hexo-generator-searchdb | `search: { path: search.xml, field: post, format: html }` |
+| Search | hexo-generator-searchdb | `search: { path: search.xml, field: post, format: html }`; with `i18n.enable` the theme writes the index of each other language |
+| Converted languages | opencc-js | `npm install opencc-js` in the site, for `i18n.convert` |
 | RSS link in `<head>` | hexo-generator-feed | added automatically when the plugin is installed |
 | Pages | hexo-generator-index, -archive, -category, -tag | Section lists come from the theme itself |
 

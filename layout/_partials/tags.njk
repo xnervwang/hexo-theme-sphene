@@ -15,7 +15,7 @@
           <summary data-tag="{{ entry.index }}"><span class="tag-index-name">{{ entry.name | e }}</span><span class="tag-index-leader" aria-hidden="true"></span><span class="tag-index-count">{{ entry.count }}</span></summary>
           <ul class="tag-index-posts">
             {%- for post in entry.posts %}
-            <li><a href="{{ post.url }}">{{ post.title | e }}</a></li>
+            <li><a href="{{ post.url }}"{{ post.attrs }}>{{ post.title | e }}</a></li>
             {%- endfor %}
           </ul>
         </details></li>

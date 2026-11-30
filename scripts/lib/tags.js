@@ -32,7 +32,8 @@ function settings(theme) {
 // Everything the page script needs, computed once per build: the tags in
 // page order, the posts they reference, and how often two shown tags appear
 // on the same post. Post titles are newest first, like the tag pages.
-function pageData(ctx, tags) {
+// `onPost(post, entry)` sees each post with the entry made for it.
+function pageData(ctx, tags, onPost) {
   const position = new Map(tags.map((tag, i) => [tag._id, i]));
   const posts = [];
   const postIndex = new Map();
@@ -42,7 +43,9 @@ function pageData(ctx, tags) {
     const refs = own.map(post => {
       if (!postIndex.has(post._id)) {
         postIndex.set(post._id, posts.length);
-        posts.push({ title: String(post.title || post.slug || ''), url: ctx.url_for(post.path) });
+        const entry = { title: String(post.title || post.slug || ''), url: ctx.url_for(post.path) };
+        if (onPost) onPost(post, entry);
+        posts.push(entry);
         postTags.push(toArray(post.tags).map(t => position.get(t._id)).filter(i => i !== undefined).sort((a, b) => a - b));
       }
       return postIndex.get(post._id);

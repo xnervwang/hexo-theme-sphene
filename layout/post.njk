@@ -23,14 +23,17 @@
 {%- set copyright = sphene_copyright() %}
 {%- set giscus = sphene_giscus() %}
 {%- set layout = sphene_post_layout() %}
+{%- set only = sphene_lang_only(page) %}
+{%- set own_text = sphene_content_attrs(page) %}
 <article class="post meta-{{ layout.meta }}{% if toc_html %} has-toc toc-{{ layout.toc }}{% endif %}">
-  {%- if category or number %}
+  {%- if category or number or only %}
   <p class="post-kicker">
-    {%- if category %}<a href="{{ url_for(category.path) }}">{{ category.name | e }}</a>{% if number %}<span class="sep" aria-hidden="true">·</span>{% endif %}{% endif -%}
-    {%- if number %}{{ __('post.number', number) }}{% endif -%}
+    {%- if category %}<a href="{{ url_for(category.path) }}">{{ category.name | e }}</a>{% if number or only %}<span class="sep" aria-hidden="true">·</span>{% endif %}{% endif -%}
+    {%- if number %}{{ __('post.number', number) }}{% if only %}<span class="sep" aria-hidden="true">·</span>{% endif %}{% endif -%}
+    {%- if only %}<span class="lang-only">{{ only | e }}</span>{% endif -%}
   </p>
   {%- endif %}
-  <h1 class="post-title{% if page.hidden_title %} visually-hidden{% endif %}">{{ page.title | e }}</h1>
+  <h1 class="post-title{% if page.hidden_title %} visually-hidden{% endif %}"{{ own_text }}>{{ page.title | e }}</h1>
   {%- if layout.meta == 'inline' %}
   {%- set counts = reading and reading_options.counts %}
   {%- if meta.date or updated or reading or tags.length %}
@@ -99,13 +102,13 @@
   {%- if toc_html %}
   <details class="toc-fold">
     <summary>{{ __('post.toc') }}</summary>
-    <nav class="toc-nav"{{ toc_style }}>{{ toc_html }}</nav>
+    <nav class="toc-nav"{{ toc_style }}{{ own_text }}>{{ toc_html }}</nav>
   </details>
   {%- endif %}
-  <div class="post-body prose{% if sphene_option('post.drop_cap', page) %} drop-cap{% endif %}">{{ page.content }}</div>
+  <div class="post-body prose{% if sphene_option('post.drop_cap', page) %} drop-cap{% endif %}"{{ own_text }}>{{ page.content }}</div>
   {%- if toc_html %}
   <aside class="post-side">
-    <nav class="toc-nav toc-side" aria-label="{{ __('post.toc') }}"{{ toc_style }}>{{ toc_html }}</nav>
+    <nav class="toc-nav toc-side" aria-label="{{ __('post.toc') }}"{{ toc_style }}{{ own_text }}>{{ toc_html }}</nav>
   </aside>
   {%- endif %}
   {%- if copyright %}
@@ -131,14 +134,14 @@
     {%- set next_no = sphene_post_no(page.next) %}
     <a class="post-nav-older" href="{{ url_for(page.next.path) }}" rel="prev">
       <span class="post-nav-label">{{ __('post.older') }}{% if next_no %}<span class="sep" aria-hidden="true">·</span>{{ __('post.number', next_no) }}{% endif %}</span>
-      <span class="post-nav-title">{{ (page.next.title or page.next.slug) | e }}</span>
+      <span class="post-nav-title"{{ sphene_content_attrs(page.next) }}>{{ (page.next.title or page.next.slug) | e }}</span>
     </a>
     {%- endif %}
     {%- if page.prev %}
     {%- set prev_no = sphene_post_no(page.prev) %}
     <a class="post-nav-newer" href="{{ url_for(page.prev.path) }}" rel="next">
       <span class="post-nav-label">{{ __('post.newer') }}{% if prev_no %}<span class="sep" aria-hidden="true">·</span>{{ __('post.number', prev_no) }}{% endif %}</span>
-      <span class="post-nav-title">{{ (page.prev.title or page.prev.slug) | e }}</span>
+      <span class="post-nav-title"{{ sphene_content_attrs(page.prev) }}>{{ (page.prev.title or page.prev.slug) | e }}</span>
     </a>
     {%- endif %}
   </nav>

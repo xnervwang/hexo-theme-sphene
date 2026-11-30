@@ -74,6 +74,23 @@
   a.active
     border-bottom-color: var(--accent)
 
+// Language switch: every language named in itself, the current one marked
+// like the active menu entry.
+.nav-lang
+  display: inline-flex
+  align-items: baseline
+  white-space: nowrap
+  letter-spacing: .08em
+  .sep
+    margin: 0 .45em
+    color: var(--muted)
+  a:hover
+    color: var(--accent)
+  .is-current
+    padding-bottom: 4px
+    border-bottom: 1px solid var(--accent)
+    color: var(--accent)
+
 .nav-search
   display: inline-flex
   align-items: center

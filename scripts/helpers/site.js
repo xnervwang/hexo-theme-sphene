@@ -5,6 +5,7 @@ const { htmlToText } = require('../lib/text');
 const { isBlank, pick, localized, positiveNumber, cssValue, cssLength } = require('../lib/config');
 const custom = require('../lib/custom');
 const sections = require('../lib/sections');
+const i18n = require('../lib/i18n');
 
 const ABSOLUTE_URL = /^(?:[a-z][a-z0-9+.-]*:)?\/\//i;
 // A URL written into url("...") inside a <style> element.
@@ -19,9 +20,11 @@ function stripIndex(path) {
 // a key the language files do not know is shown as written. An entry set to
 // false, or naming a section that does not exist, is left out. A post marks
 // the entry of its section when the menu has one, and the home entry otherwise.
+// Pages of other languages compare their address on the default site.
 hexo.extend.helper.register('sphene_menu', function() {
   const menu = this.theme.menu || {};
-  const current = '/' + stripIndex(this.path);
+  const languages = i18n.settings(hexo);
+  const current = '/' + stripIndex(languages.enabled ? i18n.split(languages, this.path).base : this.path);
   const { byKey } = sections.sections(hexo);
   const here = this.sphene_current_section();
   const sectionOf = entry => (entry && typeof entry === 'object' && !isBlank(entry.section) ? byKey.get(String(entry.section).trim()) : null);
@@ -47,10 +50,10 @@ hexo.extend.helper.register('sphene_menu', function() {
       active = path === '/' ? this.is_home() || (this.is_post() && !postInMenu) : current.startsWith(path);
     }
     const translated = this.__('menu.' + key);
-    const own = localized(entry.label, this.page.lang);
+    const own = localized(entry.label, this.page.lang, languages.default);
     items.push({
       key,
-      label: own || (section ? localized(section.label, this.page.lang) || section.key : '') || (translated === 'menu.' + key ? key : translated),
+      label: own || (section ? localized(section.label, this.page.lang, languages.default) || section.key : '') || (translated === 'menu.' + key ? key : translated),
       href: this.url_for(target),
       new_tab: typeof entry.new_tab === 'boolean' ? entry.new_tab : external,
       active
@@ -82,12 +85,17 @@ hexo.extend.helper.register('sphene_subtitle', function() {
   return lines.map(htmlToText).filter(Boolean);
 });
 
+// A page showing a post untranslated under another language's interface
+// names the page in the post's own language.
 hexo.extend.helper.register('sphene_canonical', function() {
-  return stripIndex(this.full_url_for(this.path));
+  return this.sphene_mirror() || stripIndex(this.full_url_for(this.path));
 });
 
+// The not-found page of another language sits under that language's prefix.
 hexo.extend.helper.register('sphene_is_404', function() {
-  return this.page.layout === '404' || /^404(?:\.html|\/(?:index\.html)?)$/.test(this.path);
+  const languages = i18n.settings(hexo);
+  const path = languages.enabled ? i18n.split(languages, this.path).base : this.path;
+  return this.page.layout === '404' || /^404(?:\.html|\/(?:index\.html)?)$/.test(path);
 });
 
 const DEFAULT_FAMILIES = [
@@ -174,7 +182,7 @@ hexo.extend.helper.register('sphene_year', () => new Date().getFullYear());
 // Strings, paths and switches for source/js/sphene.js. "<" is escaped so that
 // text inside the JSON cannot close the surrounding <script> element.
 hexo.extend.helper.register('sphene_client_config', function() {
-  const { theme, config } = this;
+  const { theme } = this;
   const data = {};
   const code = theme.code || {};
   if (code.copy_button) {
@@ -188,7 +196,7 @@ hexo.extend.helper.register('sphene_client_config', function() {
   const search = theme.search || {};
   if (search.enable) {
     data.search = {
-      path: this.url_for((config.search && config.search.path) || 'search.xml'),
+      path: this.sphene_search_path(),
       hotkey: search.hotkey !== false,
       limit: Math.round(positiveNumber(search.max_results, 30)),
       loading: this.__('search.loading'),

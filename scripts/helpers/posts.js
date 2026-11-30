@@ -5,6 +5,7 @@ const { htmlToText, truncate } = require('../lib/text');
 const { isBlank, pick, positiveNumber } = require('../lib/config');
 const { toArray } = require('../lib/lists');
 const sections = require('../lib/sections');
+const i18n = require('../lib/i18n');
 
 // One option for one post: front-matter, then the post's section, then the theme.
 const option = (post, path, fallback) => sections.option(hexo, post, path, fallback);
@@ -28,11 +29,13 @@ function zoned(ctx, date) {
 
 // Numbers are assigned across the whole site, so they do not depend on
 // pagination, grouping or which list a post appears in. The table is rebuilt
-// whenever Hexo hands out a new `site.posts` query, i.e. once per generation.
+// whenever Hexo hands out a new `posts` query, i.e. once per generation. It
+// counts the posts of the default site, and the copies of a post in other
+// languages share its number.
 let numberTable = { source: null, from: null, map: new Map(), width: 2 };
 
 function postNumbers(ctx) {
-  const source = ctx.site.posts;
+  const source = hexo.locals.get('posts');
   const from = (ctx.theme.numbering || {}).from === 'newest' ? 'newest' : 'oldest';
   if (numberTable.source !== source || numberTable.from !== from) {
     const posts = toArray(source).slice().sort((a, b) => a.date - b.date || String(a.title).localeCompare(String(b.title)));
@@ -47,7 +50,8 @@ function postNumbers(ctx) {
 hexo.extend.helper.register('sphene_post_no', function(post) {
   if (!post || !(this.theme.numbering || {}).enable) return '';
   const { map, width } = postNumbers(this);
-  const n = map.get(post._id);
+  const article = i18n.articleOf(hexo, post);
+  const n = map.get(article ? article.id : post._id);
   return n ? String(n).padStart(width, '0') : '';
 });
 

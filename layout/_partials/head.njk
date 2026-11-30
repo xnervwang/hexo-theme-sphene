@@ -1,12 +1,23 @@
 <meta name="description" content="{{ sphene_description() | e }}">
+{%- set lang_script = sphene_lang_script() %}
+{%- if lang_script %}
+{{ lang_script }}
+{%- endif %}
 {%- set keywords = page.keywords or config.keywords %}
 {%- if keywords %}
 <meta name="keywords" content="{{ (keywords.join(', ') if keywords.join else keywords) | e }}">
 {%- endif %}
-{%- if page.noindex or sphene_is_404() %}
+{#- A post shown untranslated under another language's interface is kept out of the index and names its own page as canonical. #}
+{%- set mirror = sphene_mirror() %}
+{%- if page.noindex or sphene_is_404() or mirror %}
 <meta name="robots" content="noindex">
-{%- else %}
+{%- endif %}
+{%- if mirror or not (page.noindex or sphene_is_404()) %}
 <link rel="canonical" href="{{ sphene_canonical() }}">
+{%- endif %}
+{%- set hreflang = sphene_hreflang() %}
+{%- if hreflang %}
+{{ hreflang }}
 {%- endif %}
 {%- set theme_color = sphene_theme_color() %}
 {%- if theme_color %}
