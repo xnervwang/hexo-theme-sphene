@@ -207,6 +207,9 @@ hexo.extend.helper.register('sphene_client_config', function() {
     };
   }
   if (theme.back_to_top) data.top = { label: this.__('widget.top') };
+  if (this.is_post() && this.sphene_post_layout().toc === 'float') {
+    data.toc = { label: this.__('widget.toc'), close: this.__('widget.close') };
+  }
   if (theme.reading_progress && this.is_post()) data.progress = true;
   if (theme.image_zoom) data.zoom = { close: this.__('widget.close') };
   return JSON.stringify(data).replace(/</g, '\\u003c');

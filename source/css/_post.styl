@@ -358,14 +358,52 @@
     max-width: var(--measure)
 
 // A post without a table of contents has nothing to put on its right, so the
-// text takes the whole row in either metadata layout.
-.post.meta-inline:not(.has-toc)
+// text takes the whole row in either metadata layout. Floating contents leave
+// the row to the text as well, so posts with and without them line up.
+.post.meta-inline:not(.has-toc), .post.meta-inline.toc-float
   .post-body, .post-copyright, .post-nav, .comments
     grid-column: 1 / -1
 
-.post.meta-column:not(.has-toc)
+.post.meta-column:not(.has-toc), .post.meta-column.toc-float
   .post-body, .post-copyright, .post-nav, .comments
     grid-column: 3 / -1
+
+// Floating contents: the folded table of contents shows at every width, in a
+// row of its own above the text, and everything below moves down one row.
+.post.toc-float .toc-fold
+  display: block
+
+.post.meta-inline.toc-float
+  .toc-fold
+    grid-column: 1 / -1
+    grid-row: 4
+    max-width: var(--measure)
+  .post-body
+    grid-row: 5
+  .post-copyright
+    grid-row: 6
+  .post-nav
+    grid-row: 7
+  .comments
+    grid-row: 8
+
+// Beside the metadata column the fold heads the text column. The metadata
+// spans its row and the text's, so a short fold does not leave a gap above
+// the text.
+.post.meta-column.toc-float
+  .post-meta
+    grid-row: 3 / 5
+  .toc-fold
+    grid-column: 3 / -1
+    grid-row: 3
+  .post-body
+    grid-row: 4
+  .post-copyright
+    grid-row: 5
+  .post-nav
+    grid-row: 6
+  .comments
+    grid-row: 7
 
 // Contents on the left beside inline metadata: everything else moves right
 // past it, and the contents start level with the text.

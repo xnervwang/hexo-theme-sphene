@@ -174,9 +174,13 @@ post:
     min_headings: 2
     # Counter style of top-level entries, any CSS list-style-type such as lower-roman or decimal; none hides them.
     numbering: lower-roman
-    # Side of the text the table of contents stands on wide screens: right or left; narrow screens fold it above the text.
-    position: right
-  # Widest the post and page text grows, e.g. 46rem or 720px; empty lets it fill the space beside the table of contents.
+    # float: a folding block at the top of the text and a corner button that opens the contents in a side drawer; right or left: a column beside the text on wide screens, folded above it on narrow ones.
+    position: float
+    # With float, whether the block at the top of the text starts open: auto (open when the post has open_headings headings or more), open or closed.
+    fold: auto
+    # With fold: auto, fewest headings for which the block starts open.
+    open_headings: 6
+  # Widest the post and page text grows, e.g. 46rem or 720px; empty lets it fill the row, or the space beside a table of contents on the right or left.
   text_width:
   # Enlarge the first letter of a post that opens with a paragraph; front-matter `drop_cap: false` turns it off per post.
   drop_cap: true
@@ -274,7 +278,7 @@ style:
   texture: dots
   # Image tiled over the background instead of the texture, a path under the site root or a URL.
   background_image:
-  # Widest the page content grows, e.g. 1120px; empty keeps 1000px.
+  # Widest the page content grows, e.g. 1120px; empty keeps 1000px, where post text runs about 54 Chinese characters a line.
   content_width:
 
 # ---------------------------------------------------------------

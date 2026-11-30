@@ -99,14 +99,15 @@
   </aside>
   {%- endif %}
   {%- set toc_style = sphene_toc_style() %}
+  {%- set toc_float = layout.toc == 'float' %}
   {%- if toc_html %}
-  <details class="toc-fold">
+  <details class="toc-fold"{% if toc_float and sphene_toc_open(toc_html) %} open{% endif %}>
     <summary>{{ __('post.toc') }}</summary>
-    <nav class="toc-nav"{{ toc_style }}{{ own_text }}>{{ toc_html }}</nav>
+    <nav class="toc-nav"{% if toc_float %} aria-label="{{ __('post.toc') }}"{% endif %}{{ toc_style }}{{ own_text }}>{{ toc_html }}</nav>
   </details>
   {%- endif %}
   <div class="post-body prose{% if sphene_option('post.drop_cap', page) %} drop-cap{% endif %}"{{ own_text }}>{{ page.content }}</div>
-  {%- if toc_html %}
+  {%- if toc_html and not toc_float %}
   <aside class="post-side">
     <nav class="toc-nav toc-side" aria-label="{{ __('post.toc') }}"{{ toc_style }}{{ own_text }}>{{ toc_html }}</nav>
   </aside>

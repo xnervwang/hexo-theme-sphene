@@ -73,6 +73,7 @@ comments:
 
 widget:
   top: 回到顶部
+  toc: 文章目录
   close: 关闭
 
 footer:

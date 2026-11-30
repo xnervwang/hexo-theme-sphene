@@ -170,10 +170,20 @@ hexo.extend.helper.register('sphene_toc', function(post) {
 // Where the metadata and the table of contents go on post pages; pages use
 // the same column of text as posts.
 hexo.extend.helper.register('sphene_post_layout', function() {
+  const toc = option(this.page, 'post.toc.position');
   return {
     meta: option(this.page, 'post.meta.layout') === 'column' ? 'column' : 'inline',
-    toc: option(this.page, 'post.toc.position') === 'left' ? 'left' : 'right'
+    toc: toc === 'right' || toc === 'left' ? toc : 'float'
   };
+});
+
+// Whether the folded table of contents above the text of a float post
+// starts open. Headings are counted as min_headings counts them.
+hexo.extend.helper.register('sphene_toc_open', function(html) {
+  const fold = option(this.page, 'post.toc.fold');
+  if (fold === 'open' || fold === 'closed') return fold === 'open';
+  const count = (String(html || '').match(/<li /g) || []).length;
+  return count >= positiveNumber(option(this.page, 'post.toc.open_headings'), 6);
 });
 
 // Attributes for the table of contents navigation: lower-roman is the

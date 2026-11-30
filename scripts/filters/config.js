@@ -10,7 +10,8 @@ const i18n = require('../lib/i18n');
 // Options with a fixed set of values; any other value falls back to the first.
 const CHOICES = [
   [['post', 'meta', 'layout'], ['inline', 'column']],
-  [['post', 'toc', 'position'], ['right', 'left']],
+  [['post', 'toc', 'position'], ['float', 'right', 'left']],
+  [['post', 'toc', 'fold'], ['auto', 'open', 'closed']],
   [['style', 'texture'], ['dots', 'none']],
   [['tags_page', 'style'], tagsPage.STYLES],
   [['thumbnail', 'position'], ['left', 'right', 'card']]

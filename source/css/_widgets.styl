@@ -1,6 +1,6 @@
-// Elements added by sphene.js: back-to-top button, reading progress bar and
-// the full-window image view.
-.back-to-top
+// Elements added by sphene.js: back-to-top button, contents button and
+// drawer, reading progress bar and the full-window image view.
+.back-to-top, .toc-toggle
   position: fixed
   right: 24px
   bottom: 24px
@@ -32,6 +32,111 @@
     bottom: 14px
     width: 36px
     height: 36px
+
+// The contents button keeps its place over the back-to-top slot whether or
+// not that button is showing, and is drawn over the drawer so that a second
+// press closes it.
+.toc-toggle
+  bottom: 74px
+  z-index: 85
+  &[aria-expanded="true"]
+    color: var(--accent)
+    border-color: var(--accent)
+  &.is-alone
+    bottom: 24px
+  +narrow-down()
+    bottom: 60px
+    &.is-alone
+      bottom: 14px
+
+// The drawer shows at once when it opens and hides only once it has slid out.
+.toc-drawer
+  position: fixed
+  inset: 0
+  z-index: 80
+  visibility: hidden
+  transition: visibility 0s linear .25s
+  &.is-open
+    visibility: visible
+    transition-delay: 0s
+
+.toc-drawer-backdrop
+  position: absolute
+  inset: 0
+  background: rgba(31, 27, 24, .16)
+  background: unquote('color-mix(in srgb, var(--ink) 16%, transparent)')
+  opacity: 0
+  transition: opacity .25s
+  .toc-drawer.is-open > &
+    opacity: 1
+
+.toc-drawer-panel
+  position: absolute
+  top: 0
+  right: 0
+  bottom: 0
+  display: flex
+  flex-direction: column
+  width: 22rem
+  max-width: calc(100% - 48px)
+  border-left: 1px solid var(--ink)
+  background: var(--paper)
+  box-shadow: -12px 0 40px rgba(31, 27, 24, .14)
+  box-shadow: -12px 0 40px unquote('color-mix(in srgb, var(--ink) 14%, transparent)')
+  transform: translateX(100%)
+  transition: transform .25s ease
+  .toc-drawer.is-open > &
+    transform: none
+  +narrow-down()
+    left: 40px
+    width: auto
+    max-width: none
+
+.toc-drawer-head
+  display: flex
+  flex: none
+  align-items: center
+  justify-content: space-between
+  gap: 12px
+  padding: 14px 20px
+  border-bottom: 1px solid var(--ink)
+  font-family: var(--font-sans)
+
+.toc-drawer-title
+  margin: 0
+  font-size: 11px
+  font-weight: 600
+  letter-spacing: .18em
+  color: var(--muted)
+
+.toc-drawer-close
+  flex: none
+  padding: 3px 9px
+  border: 1px solid var(--rule)
+  border-radius: 2px
+  background: none
+  font-family: var(--font-sans)
+  font-size: 11px
+  letter-spacing: .12em
+  color: var(--muted)
+  cursor: pointer
+  &:hover
+    color: var(--accent)
+
+// The space under the list keeps its last entries clear of the buttons in
+// the corner.
+.toc-drawer-nav
+  flex: 1
+  min-height: 0
+  padding: 14px 20px 132px
+  overflow-y: auto
+  overscroll-behavior: contain
+  +narrow-down()
+    padding-bottom: 112px
+
+@media (prefers-reduced-motion: reduce)
+  .toc-drawer, .toc-drawer-backdrop, .toc-drawer-panel
+    transition: none
 
 .reading-progress
   position: fixed
@@ -78,5 +183,5 @@ html.zoom-open
     box-shadow: 0 18px 50px unquote('color-mix(in srgb, var(--ink) 22%, transparent)')
 
 @media print
-  .back-to-top, .reading-progress, .zoom, .code-copy
+  .back-to-top, .toc-toggle, .toc-drawer, .reading-progress, .zoom, .code-copy
     display: none !important

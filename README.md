@@ -5,7 +5,7 @@ A paper-toned, typography-first theme for [Hexo](https://hexo.io/).
 - Year-grouped, numbered post index on the home, archive, category and tag pages
 - Sections that group categories, each with list pages, a menu entry, optional thumbnails and its own post settings
 - Page of all tags drawn as a tag graph, a rotating sphere, a word cloud or a book index
-- Post pages with the date, reading time and tags under the title or in a side column, a drop cap and a table of contents on either side that follows the reader
+- Post pages with the date, reading time and tags under the title or in a side column, a drop cap, and a table of contents that folds above the text and opens from a corner button in a drawer, or stands beside the text on either side, marking the section being read
 - Local search, code copy buttons, MathJax on demand
 - Open Graph tags, site verification, Baidu Tongji, Google Analytics 4, Umami, Plausible and giscus, all off until configured
 - Back-to-top button, reading progress bar and click-to-enlarge images, written without libraries
@@ -260,8 +260,10 @@ menu:
 | `post.toc.max_depth` | `3` | Deepest heading level listed |
 | `post.toc.min_headings` | `2` | Fewer headings than this, no table of contents |
 | `post.toc.numbering` | `lower-roman` | Any CSS `list-style-type` (`decimal`, `upper-alpha`, `cjk-ideographic` ...) or `none` |
-| `post.toc.position` | `right` | `right` or `left` of the text on wide screens; narrow screens fold it above the text either way |
-| `post.text_width` | empty | Widest the post and page text grows, e.g. `46rem` or `720px`; empty fills the space beside the table of contents |
+| `post.toc.position` | `float` | `float`: folded above the text, with a button that opens it in a drawer; `right` or `left`: a column beside the text on wide screens, folded above the text on narrow ones |
+| `post.toc.fold` | `auto` | With `float`, whether the folded table of contents starts open: `auto`, `open` or `closed` |
+| `post.toc.open_headings` | `6` | With `fold: auto`, a post with this many headings or more starts with it open |
+| `post.text_width` | empty | Widest the post and page text grows, e.g. `46rem` or `720px`; empty fills the row, or the space beside a table of contents on the right or left |
 | `post.drop_cap` | `true` | Enlarged first letter when a post opens with a paragraph |
 | `post.meta.layout` | `inline` | `inline`: date, reading time and counts on one line under the title, tags on the next; `column`: a column left of the text |
 | `post.meta.category`, `date`, `tags` | `true` | |
@@ -277,9 +279,23 @@ menu:
 Without `updated` in the front-matter Hexo uses the file's modification time; set `updated_option: date` in the site's `_config.yml` if file times are not meaningful.
 
 - The `post.meta.*` and `post.reading.*` switches apply to both layouts; the category and the post number stay in the line above the title.
-- With `inline`, the title, the metadata and the text start at the same left edge, and the text fills the space up to the table of contents (about 40 Chinese characters a line at the default page width). `post.text_width` caps it, e.g. `40rem`. A post without a table of contents, and every standalone page, lets the text take the whole row.
+- With `inline`, the title, the metadata and the text start at the same left edge. `post.text_width` caps the text, e.g. `40rem`.
+- Headings count for `min_headings` and `open_headings` down to `max_depth`.
+
+With `float`, the default:
+
+- The text takes the whole row, so a post with a table of contents is laid out like one without: about 54 Chinese characters a line at the default page width, with the edges of the text under those of the header.
+- The table of contents is a folding block between the metadata and the text, at every screen width. `post.toc.fold: auto` opens it for posts with `open_headings` or more headings and leaves it closed for shorter ones.
+- Once the block has scrolled out of view, a contents button appears in the corner, above the back-to-top button and drawn like it. It opens a drawer from the right with the same list and numbering, the current section marked and scrolled to the middle; the list scrolls inside the drawer when it is longer than the window.
+- A click on an entry goes to that section. On wide screens the drawer stays open and follows the reader; on narrow screens, where it covers nearly the whole page, it closes.
+- Escape, a click beside the drawer, its close button and a second press of the contents button close it. Opening it puts the keyboard on the current section, Tab stays inside, and closing it returns the keyboard to the section the reader went to, or else to the button.
+- Without scripts the folding block still opens and closes, and there is no button.
+
+With `right` or `left`:
+
+- On wide screens the table of contents stands in a column beside the text. It stays in view while the post scrolls, and scrolls on its own when it is taller than the window. Narrow screens fold it above the text, closed.
+- With `inline`, the text fills the space up to the column, about 40 Chinese characters a line at the default page width. A post without a table of contents, and every standalone page, lets the text take the whole row.
 - With `column` and the table of contents on the left, the left column holds the metadata with the table of contents below it.
-- The table of contents stays in view while the post scrolls, and scrolls on its own when it is taller than the window.
 
 ### Code, math and search
 
