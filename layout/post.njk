@@ -14,7 +14,8 @@
 {%- set reading = sphene_reading(page) if reading_options.enable else false %}
 {%- set copyright = sphene_copyright() %}
 {%- set giscus = sphene_giscus() %}
-<article class="post{% if toc_html %} has-toc{% endif %}">
+{%- set layout = sphene_post_layout() %}
+<article class="post meta-{{ layout.meta }}{% if toc_html %} has-toc toc-{{ layout.toc }}{% endif %}">
   {%- if category or number %}
   <p class="post-kicker">
     {%- if category %}<a href="{{ url_for(category.path) }}">{{ category.name | e }}</a>{% if number %}<span class="sep" aria-hidden="true">·</span>{% endif %}{% endif -%}
@@ -22,6 +23,29 @@
   </p>
   {%- endif %}
   <h1 class="post-title{% if page.hidden_title %} visually-hidden{% endif %}">{{ page.title | e }}</h1>
+  {%- if layout.meta == 'inline' %}
+  {%- set counts = reading and reading_options.counts %}
+  {%- if meta.date or updated or reading or tags.length %}
+  <div class="post-info">
+    {%- if meta.date or updated or reading %}
+    <p class="post-info-line">
+      {%- if meta.date %}<time datetime="{{ sphene_datetime(page.date) }}">{{ date(page.date, __('date.long')) }}</time>{% endif -%}
+      {%- if updated %}<span>{{ __('post.updated_on', '<time datetime="' + sphene_datetime(updated) + '">' + date(updated, __('date.long')) + '</time>') }}</span>{% endif -%}
+      {%- if reading %}<span>{{ __('post.minutes', reading.minutes) }}</span>{% endif -%}
+      {%- if counts and reading.cjk %}<span>{{ __('post.cjk', reading.cjk_text) }}</span>{% endif -%}
+      {%- if counts and reading.words %}<span>{{ __('post.words', reading.words_text) }}</span>{% endif -%}
+    </p>
+    {%- endif %}
+    {%- if tags.length %}
+    <ul class="post-info-tags" aria-label="{{ __('post.tags') }}">
+      {%- for tag in tags %}
+      <li><a href="{{ url_for(tag.path) }}">{{ tag.name | e }}</a></li>
+      {%- endfor %}
+    </ul>
+    {%- endif %}
+  </div>
+  {%- endif %}
+  {%- else %}
   <aside class="post-meta">
     <dl>
       {%- if meta.date %}
@@ -62,6 +86,7 @@
       {%- endif %}
     </dl>
   </aside>
+  {%- endif %}
   {%- set toc_style = sphene_toc_style() %}
   {%- if toc_html %}
   <details class="toc-fold">

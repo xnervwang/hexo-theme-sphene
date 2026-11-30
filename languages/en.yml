@@ -26,6 +26,7 @@ post:
   number: NO. %s
   date: DATE
   updated: UPDATED
+  updated_on: Updated %s
   tags: TAGS
   reading: READING
   minutes: "%d min read"

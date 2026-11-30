@@ -163,6 +163,16 @@ hexo.extend.helper.register('sphene_toc', function(post) {
   return html && (html.match(/<li /g) || []).length >= minimum ? html : '';
 });
 
+// Where the metadata and the table of contents go on post pages; pages use
+// the same column of text as posts.
+hexo.extend.helper.register('sphene_post_layout', function() {
+  const post = this.theme.post || {};
+  return {
+    meta: (post.meta || {}).layout === 'column' ? 'column' : 'inline',
+    toc: (post.toc || {}).position === 'left' ? 'left' : 'right'
+  };
+});
+
 // Attributes for the table of contents navigation: lower-roman is the
 // stylesheet default, none hides the counters, any other list-style-type
 // keyword replaces it.

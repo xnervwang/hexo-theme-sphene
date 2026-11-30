@@ -4,7 +4,7 @@ A paper-toned, typography-first theme for [Hexo](https://hexo.io/).
 
 - Year-grouped, numbered post index on the home, archive, category and tag pages
 - Page of all tags drawn as a tag graph, a rotating sphere, a word cloud or a book index
-- Post pages with a metadata column, a drop cap and a table of contents that follows the reader
+- Post pages with the date, reading time and tags under the title or in a side column, a drop cap and a table of contents on either side that follows the reader
 - Local search, code copy buttons, MathJax on demand
 - Open Graph tags, site verification, Baidu Tongji, Google Analytics 4, Umami, Plausible and giscus, all off until configured
 - Back-to-top button, reading progress bar and click-to-enlarge images, written without libraries
@@ -131,7 +131,9 @@ These apply to the home page and to the archive, category and tag pages.
 | `post.toc.max_depth` | `3` | Deepest heading level listed |
 | `post.toc.min_headings` | `2` | Fewer headings than this, no table of contents |
 | `post.toc.numbering` | `lower-roman` | Any CSS `list-style-type` (`decimal`, `upper-alpha`, `cjk-ideographic` ...) or `none` |
+| `post.toc.position` | `right` | `right` or `left` of the text on wide screens; narrow screens fold it above the text either way |
 | `post.drop_cap` | `true` | Enlarged first letter when a post opens with a paragraph |
+| `post.meta.layout` | `inline` | `inline`: date, reading time and counts on one line under the title, tags on the next; `column`: a column left of the text |
 | `post.meta.category`, `date`, `tags` | `true` | |
 | `post.meta.updated` | `false` | Shown only when `updated` falls on a later day than `date`; also controls `article:modified_time` |
 | `post.reading.enable`, `counts` | `true`, `true` | Reading time, and the character and word counts under it |
@@ -143,6 +145,11 @@ These apply to the home page and to the archive, category and tag pages.
 | `post.copyright.link` | `true` | The post's own address |
 
 Without `updated` in the front-matter Hexo uses the file's modification time; set `updated_option: date` in the site's `_config.yml` if file times are not meaningful.
+
+- The `post.meta.*` and `post.reading.*` switches apply to both layouts; the category and the post number stay in the line above the title.
+- With `inline`, the title, the metadata and the text start at the same left edge, and the text stops at about 36 Chinese characters a line (`--measure`, 37rem); the rest of the row stays empty. Standalone pages use the same text column.
+- With `column` and the table of contents on the left, the left column holds the metadata with the table of contents below it.
+- The table of contents stays in view while the post scrolls, and scrolls on its own when it is taller than the window.
 
 ### Code, math and search
 

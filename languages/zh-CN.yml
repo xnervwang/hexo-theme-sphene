@@ -26,6 +26,7 @@ post:
   number: NO. %s
   date: DATE
   updated: UPDATED
+  updated_on: 更新于 %s
   tags: TAGS
   reading: READING
   minutes: 约 %d 分钟

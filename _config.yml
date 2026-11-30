@@ -105,9 +105,13 @@ post:
     min_headings: 2
     # Counter style of top-level entries, any CSS list-style-type such as lower-roman or decimal; none hides them.
     numbering: lower-roman
+    # Side of the text the table of contents stands on wide screens: right or left; narrow screens fold it above the text.
+    position: right
   # Enlarge the first letter of a post that opens with a paragraph; front-matter `drop_cap: false` turns it off per post.
   drop_cap: true
   meta:
+    # Where the date, reading time and tags go: inline (two lines under the title) or column (a column left of the text).
+    layout: inline
     # Show the category above the title.
     category: true
     # Show the publication date.

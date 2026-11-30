@@ -7,6 +7,8 @@ const tagsPage = require('../lib/tags');
 
 // Options with a fixed set of values; any other value falls back to the first.
 const CHOICES = [
+  [['post', 'meta', 'layout'], ['inline', 'column']],
+  [['post', 'toc', 'position'], ['right', 'left']],
   [['tags_page', 'style'], tagsPage.STYLES]
 ];
 
