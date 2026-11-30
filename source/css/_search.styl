@@ -19,6 +19,7 @@ html.search-open
   position: absolute
   inset: 0
   background: rgba(31, 27, 24, .38)
+  background: unquote('color-mix(in srgb, var(--ink) 38%, transparent)')
 
 .search-panel
   position: relative
@@ -30,6 +31,7 @@ html.search-open
   border: 1px solid var(--ink)
   background: var(--paper)
   box-shadow: 0 18px 50px rgba(31, 27, 24, .25)
+  box-shadow: 0 18px 50px unquote('color-mix(in srgb, var(--ink) 25%, transparent)')
   +narrow-down()
     max-height: calc(100vh - 24px)
 

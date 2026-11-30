@@ -8,8 +8,9 @@
 {%- else %}
 <link rel="canonical" href="{{ sphene_canonical() }}">
 {%- endif %}
-{%- if theme.theme_color %}
-<meta name="theme-color" content="{{ theme.theme_color | e }}">
+{%- set theme_color = sphene_theme_color() %}
+{%- if theme_color %}
+<meta name="theme-color" content="{{ theme_color | e }}">
 {%- endif %}
 {%- set favicon = theme.favicon or {} %}
 {%- if favicon.ico %}

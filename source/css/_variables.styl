@@ -28,9 +28,32 @@ narrow-down()
   --logo-height: 58px
   --toc-counter: lower-roman
 
+  --paper-texture: radial-gradient(rgba(0, 0, 0, .018) 1px, transparent 1px)
+  --paper-texture-size: 3px 3px
+
   // Every stack starts with the web font of the design, then installed
   // equivalents, so the same stack serves both values of fonts.web.
   --font-serif: "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", "Source Han Serif CN", Georgia, "Songti SC", STSong, SimSun, serif
   --font-display: "Cormorant Garamond", "EB Garamond", Garamond, "Hoefler Text", "Baskerville", "Times New Roman", "Noto Serif SC", "Songti SC", SimSun, serif
   --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "PingFang SC", "Microsoft YaHei", monospace
+
+// Secondary colours mixed from the page and text colours, so that a site
+// that changes style.paper or style.ink gets rules, code backgrounds and
+// muted text to match. With the default colours the mixes land within a few
+// units of the fixed values above, which browsers without color-mix() keep.
+// oklab has no hue to interpolate, so a cool paper and a warm ink still mix
+// to a neutral shade instead of swinging through a third colour as hsl does.
+// Written as plain CSS because Stylus cannot parse the @supports condition.
+@css {
+  @supports (color: color-mix(in oklab, red, blue)) {
+    :root {
+      --paper-deep: color-mix(in oklab, var(--paper) 96%, var(--ink));
+      --rule: color-mix(in oklab, var(--paper) 86%, var(--ink));
+      --ink-soft: color-mix(in oklab, var(--ink) 76%, var(--paper));
+      --summary: color-mix(in oklab, var(--ink) 65%, var(--paper));
+      --muted: color-mix(in oklab, var(--ink) 50%, var(--paper));
+      --paper-texture: radial-gradient(color-mix(in srgb, var(--ink) 2%, transparent) 1px, transparent 1px);
+    }
+  }
+}

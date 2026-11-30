@@ -35,8 +35,8 @@ favicon:
   # Web app manifest.
   manifest:
 
-# Colour of the browser toolbar on mobile; empty leaves the browser default.
-theme_color: "#f5f0e6"
+# Colour of the browser toolbar on mobile; empty follows style.paper, false leaves the browser default.
+theme_color:
 
 # ---------------------------------------------------------------
 # Navigation
@@ -195,10 +195,14 @@ fonts:
 style:
   # Accent colour of links, numbers and highlights; empty keeps #c0261c.
   accent:
-  # Page background colour; empty keeps #f5f0e6.
+  # Page background colour; rules, code backgrounds and muted text are mixed from it and ink. Empty keeps #f5f0e6.
   paper:
   # Text colour; empty keeps #1f1b18.
   ink:
+  # Pattern over the background colour: dots (a faint dot grid) or none.
+  texture: dots
+  # Image tiled over the background instead of the texture, a path under the site root or a URL.
+  background_image:
   # Widest the page content grows, e.g. 1120px; the post text column is about half of it.
   content_width:
 

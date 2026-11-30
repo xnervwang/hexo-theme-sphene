@@ -9,6 +9,7 @@ const tagsPage = require('../lib/tags');
 const CHOICES = [
   [['post', 'meta', 'layout'], ['inline', 'column']],
   [['post', 'toc', 'position'], ['right', 'left']],
+  [['style', 'texture'], ['dots', 'none']],
   [['tags_page', 'style'], tagsPage.STYLES]
 ];
 
@@ -42,7 +43,7 @@ hexo.extend.filter.register('before_generate', () => {
 
   for (const [path, values] of CHOICES) {
     const value = getPath(theme, path);
-    if (!isBlank(value) && !values.includes(value)) {
+    if (!isBlank(value) && value !== false && !values.includes(value)) {
       hexo.log.warn('Sphene: %s is "%s", not one of %s; %s is used.', path.join('.'), value, values.join(', '), values[0]);
     }
   }

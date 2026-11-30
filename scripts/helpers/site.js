@@ -6,6 +6,8 @@ const { isBlank, pick, positiveNumber, cssValue, cssLength } = require('../lib/c
 const custom = require('../lib/custom');
 
 const ABSOLUTE_URL = /^(?:[a-z][a-z0-9+.-]*:)?\/\//i;
+// A URL written into url("...") inside a <style> element.
+const UNSAFE_URL = /["'\\\s<>{};]|\/\*/;
 const BREAK = /<br\s*\/?>/gi;
 
 function stripIndex(path) {
@@ -123,8 +125,21 @@ hexo.extend.helper.register('sphene_style_overrides', function() {
   if (logo && (logo.width !== 58 || logo.height !== 58)) {
     declarations.push(['--logo-width', logo.width + 'px'], ['--logo-height', logo.height + 'px']);
   }
+  const image = isBlank(style.background_image) ? '' : this.url_for(String(style.background_image).trim());
+  if (image && !UNSAFE_URL.test(image)) {
+    declarations.push(['--paper-texture', 'url("' + image + '")'], ['--paper-texture-size', 'auto']);
+  } else if (style.texture === null || style.texture === '' || style.texture === false || style.texture === 'none') {
+    declarations.push(['--paper-texture', 'none']);
+  }
   const css = declarations.filter(([, value]) => value).map(([name, value]) => name + ': ' + value).join('; ');
   return css ? ':root { ' + css + ' }' : '';
+});
+
+// The mobile toolbar colour: theme_color, else the page colour; false leaves it to the browser.
+hexo.extend.helper.register('sphene_theme_color', function() {
+  const value = this.theme.theme_color;
+  if (value === false) return '';
+  return isBlank(value) ? cssValue((this.theme.style || {}).paper) || '#f5f0e6' : String(value);
 });
 
 hexo.extend.helper.register('sphene_custom', key => custom.state[key] || '');

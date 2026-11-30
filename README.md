@@ -80,7 +80,7 @@ analytics:
 | `subtitle.line_breaks` | `false` | `true` keeps each `<br>` in the subtitle as a line break |
 | `favicon.ico`, `png32`, `png16`, `apple_touch_icon` | files at the site root | `favicon.ico`, `favicon-32x32.png`, `favicon-16x16.png`, `favicon.png` |
 | `favicon.svg`, `favicon.manifest` | empty | SVG icon and web app manifest |
-| `theme_color` | `#f5f0e6` | Mobile browser toolbar colour |
+| `theme_color` | empty | Mobile browser toolbar colour; empty follows `style.paper`, `false` leaves it to the browser |
 
 ### Navigation
 
@@ -173,9 +173,13 @@ Without `updated` in the front-matter Hexo uses the file's modification time; se
 | `fonts.families` | Cormorant Garamond, Inter, Noto Serif SC | Google Fonts family specs; replaced whole by the site's list |
 | `fonts.serif`, `display`, `sans`, `mono` | empty | CSS `font-family` values for body text, title and numbers, labels, code |
 | `style.accent`, `paper`, `ink` | `#c0261c`, `#f5f0e6`, `#1f1b18` | Accent, background and text colours |
+| `style.texture` | `dots` | `dots`, a faint dot grid over the background colour, or `none` |
+| `style.background_image` | empty | Image tiled over the background instead of the texture; a path under the site root or a URL |
 | `style.content_width` | `1120px` | Widest the page grows; a number means pixels |
 
-The values become CSS custom properties (`--accent`, `--paper`, `--ink`, `--content-width`, `--font-serif` ...) in a `<style>` element after the theme stylesheet. Values containing `;`, `{`, `}`, `<`, `>`, `\` or `/*` are ignored.
+The values become CSS custom properties (`--accent`, `--paper`, `--ink`, `--paper-texture`, `--content-width`, `--font-serif` ...) in a `<style>` element after the theme stylesheet. Values containing `;`, `{`, `}`, `<`, `>`, `\` or `/*` are ignored, and so is a `background_image` address with quotes or spaces.
+
+The colours of rules, code backgrounds, summaries and muted text are mixed from `paper` and `ink` with `color-mix()`, so setting either one recolours them too; with the defaults they come out as before. Browsers without `color-mix()` (from before 2023) keep the default shades.
 
 ### Search engines and sharing
 
