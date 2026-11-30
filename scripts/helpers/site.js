@@ -77,3 +77,18 @@ hexo.extend.helper.register('sphene_fonts', function() {
 });
 
 hexo.extend.helper.register('sphene_year', () => new Date().getFullYear());
+
+// Strings and paths for source/js/sphene.js. "<" is escaped so that text
+// inside the JSON cannot close the surrounding <script> element.
+hexo.extend.helper.register('sphene_client_config', function() {
+  const { theme } = this;
+  const data = {};
+  if (theme.copy_button) {
+    data.copy = {
+      copy: this.__('code.copy'),
+      copied: this.__('code.copied'),
+      failed: this.__('code.failed')
+    };
+  }
+  return JSON.stringify(data).replace(/</g, '\\u003c');
+});

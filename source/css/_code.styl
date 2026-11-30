@@ -1,0 +1,160 @@
+// Token colours for highlight.js output. Hexo emits bare class names unless the
+// site sets highlight.hljs, which adds an "hljs-" prefix; both forms are covered.
+$tokens = {
+  'comment': #8a8073,
+  'quote': #8a8073,
+  'doctag': #a3271c,
+  'keyword': #a3271c,
+  'selector-tag': #a3271c,
+  'literal': #a3271c,
+  'section': #1f4f7a,
+  'name': #1f4f7a,
+  'selector-id': #1f4f7a,
+  'selector-class': #1f4f7a,
+  'title': #1f4f7a,
+  'function': #1f4f7a,
+  'type': #6a3d8a,
+  'built_in': #6a3d8a,
+  'class': #6a3d8a,
+  'string': #4e6b2a,
+  'regexp': #4e6b2a,
+  'symbol': #4e6b2a,
+  'char': #4e6b2a,
+  'addition': #4e6b2a,
+  'number': #9a5a00,
+  'bullet': #9a5a00,
+  'link': #9a5a00,
+  'attr': #7a4a1f,
+  'attribute': #7a4a1f,
+  'variable': #7a4a1f,
+  'template-variable': #7a4a1f,
+  'params': #4d463f,
+  'meta': #6b6157,
+  'tag': #6b6157,
+  'deletion': #a3271c,
+  'subst': #1f1b18
+}
+
+.prose
+  pre
+    margin: 0 0 1.5em
+    padding: 14px 16px
+    border: 1px solid var(--rule)
+    background: var(--paper-deep)
+    font-family: var(--font-mono)
+    font-size: 14px
+    line-height: 1.65
+    white-space: pre
+    text-align: left
+    overflow-x: auto
+
+  // Markdown that indents a fenced block inside a list can wrap the highlighted
+  // figure in a plain <pre><code>; the outer box is then dropped.
+  pre:has(figure.highlight)
+    margin: 0
+    padding: 0
+    border: 0
+    background: none
+    white-space: normal
+    overflow: visible
+
+  figure.highlight
+    margin: 0 0 1.5em
+    border: 1px solid var(--rule)
+    background: var(--paper-deep)
+    font-family: var(--font-mono)
+    font-size: 14px
+    line-height: 1.65
+    text-align: left
+    overflow-x: auto
+    figcaption
+      padding: 6px 16px
+      border-bottom: 1px solid var(--rule)
+      font-family: var(--font-sans)
+      font-size: 12px
+      color: var(--muted)
+      a
+        float: right
+        border: 0
+    table
+      display: table
+      width: 100%
+      max-width: none
+      margin: 0
+      overflow: visible
+      border: 0
+      border-collapse: collapse
+      font-size: inherit
+      line-height: inherit
+    td
+      padding: 0
+      border: 0
+      vertical-align: top
+    pre
+      margin: 0
+      padding: 14px 16px
+      border: 0
+      background: none
+      font: inherit
+      white-space: pre
+      overflow: visible
+    .gutter
+      width: 1px
+      pre
+        padding-right: 12px
+        border-right: 1px solid var(--rule)
+        text-align: right
+        color: var(--muted)
+        user-select: none
+    .code
+      width: 100%
+    for name, color in $tokens
+      .{name}, .hljs-{name}
+        color: color
+    .comment, .quote, .hljs-comment, .hljs-quote
+      font-style: italic
+    .deletion, .hljs-deletion
+      background: rgba(163, 39, 28, .08)
+    .addition, .hljs-addition
+      background: rgba(78, 107, 42, .08)
+    .emphasis, .hljs-emphasis
+      font-style: italic
+    .strong, .hljs-strong
+      font-weight: 600
+
+// Added by sphene.js around each block so the copy button stays put while the
+// code scrolls horizontally.
+.code-block
+  position: relative
+  margin: 0 0 1.5em
+  > figure.highlight, > pre
+    margin: 0
+
+.code-copy
+  position: absolute
+  top: 6px
+  right: 6px
+  padding: 2px 8px
+  border: 1px solid var(--rule)
+  border-radius: 2px
+  background: var(--paper)
+  font-family: var(--font-sans)
+  font-size: 11px
+  letter-spacing: .12em
+  line-height: 1.8
+  color: var(--muted)
+  cursor: pointer
+  opacity: 0
+  transition: opacity .15s, color .15s
+  &:hover
+    color: var(--accent)
+  &.is-done
+    color: var(--accent)
+    border-color: var(--accent)
+
+.code-block:hover .code-copy, .code-copy:focus-visible, .code-copy.is-done
+  opacity: 1
+
+@media (hover: none)
+  .code-copy
+    opacity: 1

@@ -14,6 +14,7 @@
 </main>
 {% include '_partials/footer.njk' %}
 </div>
+<script type="application/json" id="sphene-config">{{ sphene_client_config() }}</script>
 <script src="{{ url_for('js/sphene.js') }}" defer></script>
 </body>
 </html>

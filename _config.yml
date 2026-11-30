@@ -48,6 +48,9 @@ reading:
   # Words in other scripts read per minute.
   words_per_minute: 200
 
+# Add a copy button to code blocks.
+copy_button: true
+
 footer:
   # First year shown in the copyright line; empty shows only the current year.
   since:

@@ -43,6 +43,11 @@ pagination:
   newer: ← Newer
   older: Older →
 
+code:
+  copy: Copy
+  copied: Copied
+  failed: Copy failed
+
 not_found:
   message: The page you are looking for does not exist. It may have been moved or removed.
   home: Back to the front page

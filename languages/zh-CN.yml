@@ -43,6 +43,11 @@ pagination:
   newer: ← 较新
   older: 较旧 →
 
+code:
+  copy: 复制
+  copied: 已复制
+  failed: 复制失败
+
 not_found:
   message: 你要找的页面不存在，可能已被移动或删除。
   home: 回到首页
