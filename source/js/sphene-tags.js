@@ -581,15 +581,37 @@
     setTimeout(go, 2000);
   }
 
+  // Only a regular-weight file of one of the cloud's families that covers a
+  // character of some tag name changes the layout; the card's titles, for
+  // one, pull in files of their own.
+  function drawsNames(face) {
+    var families = getComputedStyle(root).fontFamily.toLowerCase();
+    var family = String(face.family).replace(/^["']|["']$/g, '').toLowerCase();
+    if (families.indexOf(family) < 0 || !/normal|400|\d+ \d+/.test(String(face.weight))) return false;
+    var ranges = String(face.unicodeRange || 'U+0-10FFFF').split(',').map(function(range) {
+      var ends = range.trim().replace(/^U\+/i, '').split('-');
+      var low = parseInt(ends[0].replace(/\?/g, '0'), 16);
+      var high = parseInt((ends[1] || ends[0]).replace(/\?/g, 'F'), 16);
+      return [low, high];
+    });
+    return tags.some(function(tag) {
+      return Array.from(tag.name).some(function(ch) {
+        var code = ch.codePointAt(0);
+        return ranges.some(function(r) { return code >= r[0] && code <= r[1]; });
+      });
+    });
+  }
+
   function relayoutOnLateFonts() {
     var fonts = document.fonts;
     if (!fonts || !fonts.addEventListener) return;
     var left = 2;
     var timer = 0;
-    var later = function() {
+    var later = function(event) {
+      if (!(event.fontfaces || []).some(drawsNames)) return;
       clearTimeout(timer);
       timer = setTimeout(function() {
-        if (current) render();
+        if (current && !cardTag) render();
         if (--left <= 0) fonts.removeEventListener('loadingdone', later);
       }, 150);
     };
