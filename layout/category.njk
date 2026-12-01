@@ -5,7 +5,8 @@
 {% block content %}
 <header class="list-head">
   <div>
-    <p class="list-kicker">{{ __('title.category') }}</p>
+    {%- set owner = sphene_current_section() %}
+    <p class="list-kicker">{{ __('title.category') }}{% if owner and owner.url %} · <a href="{{ owner.url }}">{{ owner.label | e }}</a>{% endif %}</p>
     <h1 class="list-title">{{ page.category | e }}</h1>
   </div>
   <p class="list-count">{{ _p('list.count', sphene_list_count()) }}</p>

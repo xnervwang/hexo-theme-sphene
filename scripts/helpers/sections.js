@@ -25,12 +25,17 @@ hexo.extend.helper.register('sphene_section', function(target) {
   return section ? view(this, section) : null;
 });
 
-// The section of the page being rendered: the one a section list shows, or
-// the one a post belongs to.
+// The section of the page being rendered: the one a section list shows, the
+// one a category belongs to, or the one a post belongs to.
 hexo.extend.helper.register('sphene_current_section', function() {
   const { page } = this;
   if (this.is_post()) return this.sphene_section(page);
-  return isBlank(page.section) ? null : this.sphene_section(String(page.section));
+  if (!isBlank(page.section)) return this.sphene_section(String(page.section));
+  if (!isBlank(page.category)) {
+    const key = sections.sections(hexo).byCategory.get(String(page.category).trim());
+    return key ? this.sphene_section(key) : null;
+  }
+  return null;
 });
 
 // One theme option for one post, after its front-matter and its section.
