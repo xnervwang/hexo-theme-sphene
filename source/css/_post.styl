@@ -162,12 +162,15 @@
   padding-top: 12px
   border-top: 1px solid var(--ink)
 
-// The drop cap only applies when the article opens with a paragraph, and that
-// paragraph contains the float so a one-line opening does not push into the next block.
-.post-body.drop-cap > p:first-of-type
+// The drop cap only applies when the article opens with a paragraph, or with a
+// single quote block (a note set above the text) followed by one. That paragraph
+// contains the float so a one-line opening does not push into the next block.
+.post-body.drop-cap > p:first-child,
+.post-body.drop-cap > blockquote:first-child + p
   display: flow-root
 
-.post-body.drop-cap > p:first-of-type::first-letter
+.post-body.drop-cap > p:first-child::first-letter,
+.post-body.drop-cap > blockquote:first-child + p::first-letter
   float: left
   margin: 6px 10px 0 0
   font-size: 56px

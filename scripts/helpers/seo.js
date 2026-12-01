@@ -70,7 +70,7 @@ hexo.extend.helper.register('sphene_open_graph', function() {
   const { page, config } = this;
   const url = this.sphene_canonical();
   const isArticle = this.is_post();
-  const section = !isArticle && !page.title ? this.sphene_current_section() : null;
+  const section = !isArticle && !page.title && !isBlank(page.section) ? this.sphene_current_section() : null;
   const title = htmlToText(page.title || (section && section.label) || config.title);
   const image = shareImage(this, url);
   const tags = [];
@@ -92,7 +92,7 @@ hexo.extend.helper.register('sphene_open_graph', function() {
       const updated = sections.option(hexo, page, 'post.meta.updated') ? this.sphene_updated(page) : null;
       if (updated) add('property', 'article:modified_time', this.sphene_datetime(updated));
       const list = page.tags && typeof page.tags.toArray === 'function' ? page.tags.toArray() : [];
-      list.forEach(tag => add('property', 'article:tag', tag.name));
+      list.forEach(tag => add('property', 'article:tag', this.sphene_tag_label(tag.name)));
     }
   }
   if (seo.twitter_card) {

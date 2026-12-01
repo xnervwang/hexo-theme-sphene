@@ -6,7 +6,7 @@
 <ul class="category-list">
   {%- for row in rows %}
   <li class="category-row depth-{{ row.depth }}">
-    <a class="category-name" href="{{ url_for(row.path) }}">{{ row.name | e }}</a>
+    <a class="category-name" href="{{ url_for(row.path) }}">{{ sphene_category_label(row.name) | e }}</a>
     <span class="category-count">{{ row.count }}</span>
   </li>
   {%- endfor %}

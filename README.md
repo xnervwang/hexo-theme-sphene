@@ -125,6 +125,8 @@ sections:
 | `i18n.match` | Simplified: `zh-CN`, `zh-SG`, `zh-Hans`, `zh`; Traditional: `zh-TW`, `zh-HK`, `zh-MO`, `zh-Hant` | Browser languages each language takes, as prefixes; a language left out takes its code and its first subtag; replaced whole by the site's map |
 | `i18n.auto_detect` | `true` | On a first visit, the home page follows the browser's first language |
 | `i18n.remember` | `true` | The reader's choice from the language switch holds across visits; `false` keeps it until the tab is closed |
+| `category_labels` | empty | Name a category shows in the other languages, as `{编程: {en: Programming}}`; the default language and a language left out show the name itself |
+| `tag_labels` | empty | The same for tags: post tag lists, tag pages, the page of all tags and `article:tag` |
 
 Translations:
 

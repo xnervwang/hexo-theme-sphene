@@ -84,6 +84,11 @@ i18n:
   # Keep the reader's choice from the language switch across visits; false keeps it only until the tab is closed.
   remember: true
 
+# Names categories and tags show in the other languages, e.g. {编程: {en: Programming}};
+# the default language and a language left out show the name itself.
+category_labels: {}
+tag_labels: {}
+
 # ---------------------------------------------------------------
 # Post lists: home, archive, category and tag pages
 # ---------------------------------------------------------------

@@ -43,3 +43,8 @@ footer:
   since: 2020
   social:
     Example: https://example.com/
+
+category_labels:
+  编程: {en: Programming}
+tag_labels:
+  翻译: {en: Translation}
