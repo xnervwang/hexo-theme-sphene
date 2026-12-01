@@ -16,7 +16,7 @@ title:
   not_found: 页面不存在
 
 date:
-  long: YYYY 年 M 月 D 日
+  long: YYYY 年 M 月 D 日 HH:mm:ss
   short: MM · DD
   list: YYYY · MM · DD
   year: YYYY 年
@@ -25,6 +25,8 @@ date:
 post:
   number: No. %s
   reprint: 转载
+  series: 系列
+  series_index: 第 %s / 共 %s
   date: 发表于
   updated: 更新于
   updated_on: 更新于 %s

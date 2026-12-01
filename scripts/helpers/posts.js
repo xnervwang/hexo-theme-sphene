@@ -232,3 +232,14 @@ hexo.extend.helper.register('sphene_reprint', function(post) {
   const link = post && post['reprint-link'];
   return (typeof link === 'string' && link.trim()) ? link.trim() : '';
 });
+
+// A post belongs to a series when its front matter sets `series`; the writer
+// also sets series_index and series_total so the position needs no site scan.
+hexo.extend.helper.register('sphene_series', function(post) {
+  if (!post || !post.series) return null;
+  const name = String(post.series).trim();
+  if (!name) return null;
+  const index = Number(post.series_index) || null;
+  const total = Number(post.series_total) || null;
+  return { name, index, total };
+});

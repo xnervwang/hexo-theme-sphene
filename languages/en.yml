@@ -16,7 +16,7 @@ title:
   not_found: Page not found
 
 date:
-  long: MMM D, YYYY
+  long: MMM D, YYYY HH:mm:ss
   short: MM · DD
   list: YYYY · MM · DD
   year: YYYY
@@ -25,6 +25,8 @@ date:
 post:
   number: No. %s
   reprint: Reprint
+  series: series
+  series_index: '%s / %s'
   date: Published
   updated: Updated
   updated_on: Updated %s

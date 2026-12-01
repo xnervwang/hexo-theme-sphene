@@ -16,7 +16,7 @@ title:
   not_found: 找不到頁面
 
 date:
-  long: YYYY 年 M 月 D 日
+  long: YYYY 年 M 月 D 日 HH:mm:ss
   short: MM · DD
   list: YYYY · MM · DD
   year: YYYY 年
@@ -25,6 +25,8 @@ date:
 post:
   number: No. %s
   reprint: 轉載
+  series: 系列
+  series_index: 第 %s / 共 %s
   date: 發表於
   updated: 更新於
   updated_on: 更新於 %s
