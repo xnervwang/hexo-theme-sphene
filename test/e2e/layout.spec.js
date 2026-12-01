@@ -92,7 +92,7 @@ test.describe('narrow screens', () => {
     test.skip(!isMobile, 'runs on the phone and tablet projects');
     await open(page, '/');
     const width = page.viewportSize().width;
-    const entries = page.locator('.site-nav > a, .site-nav > button, .site-nav .nav-lang a');
+    const entries = page.locator('.site-nav > a, .site-nav > button, .site-topbar .nav-lang a');
     expect(await entries.count()).toBeGreaterThanOrEqual(8);
     for (const box of await entries.evaluateAll(els => els.map(el => el.getBoundingClientRect().toJSON()))) {
       expect(box.width).toBeGreaterThan(0);

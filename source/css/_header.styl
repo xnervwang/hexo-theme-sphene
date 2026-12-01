@@ -1,13 +1,22 @@
+// The language switch rides a slim bar flush to the top of the page, right
+// above the header, aligned to the same content column.
+.site-topbar
+  display: flex
+  justify-content: flex-end
+  padding: 20px 0 0
+  +narrow-down()
+    padding: 14px 0 0
+
 .site-header
   display: flex
   flex-wrap: wrap
   align-items: flex-end
   justify-content: space-between
   gap: 20px 24px
-  padding: 64px 0 28px
+  padding: 22px 0 28px
   border-bottom: 1px solid var(--ink)
   +narrow-down()
-    padding: 28px 0 16px
+    padding: 14px 0 16px
     gap: 14px
 
 .brand
@@ -81,24 +90,26 @@
     border-bottom-color: var(--accent)
 
 // Language switch: every language named in itself, the current one marked
-// like the active menu entry.
+// like the active menu entry. It sets its own font now that it rides the top
+// bar rather than inheriting the menu's.
 .nav-lang
   display: inline-flex
   align-items: baseline
   white-space: nowrap
-  letter-spacing: .04em
+  font-family: var(--font-sans)
+  font-size: 13px
+  letter-spacing: .08em
+  color: var(--muted)
+  &:where(:lang(en))
+    letter-spacing: .04em
   .sep
-    margin: 0 .35em
+    margin: 0 .5em
+    color: var(--rule)
+  a
     color: var(--muted)
-  +narrow-down()
-    letter-spacing: .08em
-    .sep
-      margin: 0 .45em
   a:hover
     color: var(--accent)
   .is-current
-    padding-bottom: 4px
-    border-bottom: 1px solid var(--accent)
     color: var(--accent)
 
 .nav-search

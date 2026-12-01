@@ -24,7 +24,7 @@ test.describe('language switch', () => {
   for (const address of ['/', '/zh-tw/', '/en/']) {
     test(`lists every language with the current one marked on ${address}`, async ({ page }) => {
       await page.goto(address);
-      const lang = page.locator('.site-header .nav-lang');
+      const lang = page.locator('.site-topbar .nav-lang');
       await expect(lang).toBeVisible();
       await expect(lang.locator('a[data-sphene-lang]')).toHaveCount(2);
       await expect(lang.locator('[aria-current="true"]')).toHaveCount(1);
