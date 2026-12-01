@@ -40,6 +40,7 @@ post:
   newer: 下一篇
 
 list:
+  all: 全部
   count:
     zero: 還沒有文章
     one: 共 %d 篇

@@ -10,6 +10,7 @@
   </div>
   <p class="list-count">{{ _p('list.count', sphene_list_count()) }}</p>
 </header>
+{% include '_partials/category-tabs.njk' %}
 {%- set index_posts = page.posts %}
 {% include '_partials/post-index.njk' %}
 {% include '_partials/pagination.njk' %}

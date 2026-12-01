@@ -45,6 +45,43 @@ hexo.extend.helper.register('sphene_list_sections', function() {
   return Boolean((this.theme.post_list || {}).section);
 });
 
+// The category tabs for a section list or a category page: the section's
+// categories plus an "all" tab, with which one is current. Null off them.
+hexo.extend.helper.register('sphene_category_tabs', function() {
+  const page = this.page;
+  let key = null, current = null;
+  if (!isBlank(page.section)) {
+    key = String(page.section).trim();
+  } else if (!isBlank(page.category)) {
+    current = String(page.category).trim();
+    key = sections.sections(hexo).byCategory.get(current) || null;
+  }
+  if (!key) return null;
+  const section = this.sphene_section(key);
+  if (!section || !section.url) return null;
+  const categories = this.sphene_section_categories(key);
+  if (!categories.length) return null;
+  return { allUrl: section.url, current, categories };
+});
+
+// The categories a section groups, in the order the config lists them, each
+// with the address of its category page. Categories with no page are left out.
+hexo.extend.helper.register('sphene_section_categories', function(key) {
+  if (isBlank(key)) return [];
+  const byCategory = sections.sections(hexo).byCategory;
+  const wanted = String(key).trim();
+  const names = [];
+  for (const [name, k] of byCategory) if (k === wanted) names.push(name);
+  if (!names.length) return [];
+  const cats = hexo.locals.get('categories').toArray();
+  const out = [];
+  for (const name of names) {
+    const cat = cats.find(c => c.name === name);
+    if (cat) out.push({ name, url: this.url_for(cat.path) });
+  }
+  return out;
+});
+
 hexo.extend.helper.register('sphene_thumbnail_position', function() {
   const position = (this.theme.thumbnail || {}).position;
   return POSITIONS.includes(position) ? position : POSITIONS[0];

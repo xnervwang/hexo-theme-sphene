@@ -17,6 +17,7 @@
   <h1 class="list-title">{{ section.label | e }}</h1>
   <p class="list-count">{{ _p('list.count', sphene_list_count()) }}</p>
 </header>
+{% include '_partials/category-tabs.njk' %}
 {%- endif %}
 {%- set index_posts = page.posts %}
 {% include '_partials/post-index.njk' %}
