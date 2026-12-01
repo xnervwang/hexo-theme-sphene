@@ -6,6 +6,6 @@
 <nav class="cat-dock" aria-label="{{ __('menu.categories') }}">
   <p class="cat-dock-head">{{ __('menu.categories') }}</p>
   <a href="{{ tabs.allUrl }}"{% if not tabs.current %} class="is-current" aria-current="page"{% endif %}>{{ __('list.all') }}</a>
-  {%- for c in tabs.categories %}<a href="{{ c.url }}"{% if tabs.current == c.name %} class="is-current" aria-current="page"{% endif %}>{{ c.name | e }}</a>{% endfor %}
+  {%- for c in tabs.categories %}<a href="{{ c.url }}"{% if tabs.current == c.name %} class="is-current" aria-current="page"{% endif %}>{{ sphene_category_label(c.name) | e }}</a>{% endfor %}
 </nav>
 {%- endif %}

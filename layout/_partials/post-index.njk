@@ -45,7 +45,7 @@
       {%- set section = sphene_section(post) if section_column else null %}
       <span class="entry-category">
         {%- if section %}<a href="{{ section.url }}">{{ section.label | e }}</a>{% if category %}<span class="sep" aria-hidden="true">·</span>{% endif %}{% endif -%}
-        {%- if category %}<a href="{{ url_for(category.path) }}">{{ category.name | e }}</a>{% endif -%}
+        {%- if category %}<a href="{{ url_for(category.path) }}">{{ sphene_category_label(category.name) | e }}</a>{% endif -%}
       </span>
       {%- endif %}
       {%- if list.date %}

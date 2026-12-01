@@ -87,6 +87,18 @@ hexo.extend.helper.register('sphene_section_categories', function(key) {
   return out;
 });
 
+// The display label for a category in the page's language. Categories keep their
+// original (Chinese) name; category_labels in the config gives a label for other
+// languages, and a language the entry does not list falls back to the name itself.
+hexo.extend.helper.register('sphene_category_label', function(name) {
+  if (isBlank(name)) return name;
+  const entry = (this.theme.category_labels || {})[String(name).trim()];
+  if (!entry || typeof entry !== 'object') return name;
+  const lang = String(this.page.lang || '');
+  const value = pick(entry[lang], entry[lang.split('-')[0]]);
+  return isBlank(value) ? name : String(value);
+});
+
 hexo.extend.helper.register('sphene_thumbnail_position', function() {
   const position = (this.theme.thumbnail || {}).position;
   return POSITIONS.includes(position) ? position : POSITIONS[0];

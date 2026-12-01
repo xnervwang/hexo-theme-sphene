@@ -32,7 +32,7 @@
   <p class="post-kicker">
     {%- if series %}<span class="series-note">{{ series.name | e }} {{ __('post.series') }} · {{ __('post.series_index', series.index, series.total) }}</span>{% if reprint or category or number or only %}<span class="sep" aria-hidden="true">·</span>{% endif %}{% endif -%}
     {%- if reprint %}<a class="reprint-note" href="{{ reprint | e }}" target="_blank" rel="noopener nofollow">{{ __('post.reprint') }}</a>{% if category or number or only %}<span class="sep" aria-hidden="true">·</span>{% endif %}{% endif -%}
-    {%- if category %}<a href="{{ url_for(category.path) }}">{{ category.name | e }}</a>{% if number or only %}<span class="sep" aria-hidden="true">·</span>{% endif %}{% endif -%}
+    {%- if category %}<a href="{{ url_for(category.path) }}">{{ sphene_category_label(category.name) | e }}</a>{% if number or only %}<span class="sep" aria-hidden="true">·</span>{% endif %}{% endif -%}
     {%- if number %}{{ __('post.number', number) }}{% if only %}<span class="sep" aria-hidden="true">·</span>{% endif %}{% endif -%}
     {%- if only %}<span class="lang-only">{{ only | e }}</span>{% endif -%}
   </p>
