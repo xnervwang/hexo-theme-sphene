@@ -24,10 +24,12 @@
 {%- set giscus = sphene_giscus() %}
 {%- set layout = sphene_post_layout() %}
 {%- set only = sphene_lang_only(page) %}
+{%- set reprint = sphene_reprint(page) %}
 {%- set own_text = sphene_content_attrs(page) %}
 <article class="post meta-{{ layout.meta }}{% if toc_html %} has-toc toc-{{ layout.toc }}{% endif %}">
-  {%- if category or number or only %}
+  {%- if reprint or category or number or only %}
   <p class="post-kicker">
+    {%- if reprint %}<a class="reprint-note" href="{{ reprint | e }}" target="_blank" rel="noopener nofollow">{{ __('post.reprint') }}</a>{% if category or number or only %}<span class="sep" aria-hidden="true">·</span>{% endif %}{% endif -%}
     {%- if category %}<a href="{{ url_for(category.path) }}">{{ category.name | e }}</a>{% if number or only %}<span class="sep" aria-hidden="true">·</span>{% endif %}{% endif -%}
     {%- if number %}{{ __('post.number', number) }}{% if only %}<span class="sep" aria-hidden="true">·</span>{% endif %}{% endif -%}
     {%- if only %}<span class="lang-only">{{ only | e }}</span>{% endif -%}

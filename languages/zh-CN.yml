@@ -24,6 +24,7 @@ date:
 
 post:
   number: No. %s
+  reprint: 转载
   date: 发表于
   updated: 更新于
   updated_on: 更新于 %s

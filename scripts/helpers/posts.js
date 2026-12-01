@@ -225,3 +225,10 @@ hexo.extend.helper.register('sphene_copyright', function() {
     license_url: String(ownLicense ? pick(page.license_url, '') : pick(option(page, 'post.copyright.license_url'), ''))
   };
 });
+
+// A post is a reprint when its front matter carries a reprint-link; the theme
+// marks the title and the converter has already put the source in the footer.
+hexo.extend.helper.register('sphene_reprint', function(post) {
+  const link = post && post['reprint-link'];
+  return (typeof link === 'string' && link.trim()) ? link.trim() : '';
+});

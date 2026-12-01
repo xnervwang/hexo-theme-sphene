@@ -24,6 +24,7 @@ date:
 
 post:
   number: No. %s
+  reprint: Reprint
   date: Published
   updated: Updated
   updated_on: Updated %s

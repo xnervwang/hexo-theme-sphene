@@ -24,6 +24,7 @@ date:
 
 post:
   number: No. %s
+  reprint: 轉載
   date: 發表於
   updated: 更新於
   updated_on: 更新於 %s

@@ -31,7 +31,7 @@
       <span class="entry-no">{{ sphene_post_no(post) }}</span>
       {%- endif %}
       <div class="entry-main">
-        <h3 class="entry-title"><a href="{{ url_for(post.path) }}"{{ own_text }}>{{ (post.title or post.slug) | e }}</a>{% if only %}<span class="entry-lang">{{ only | e }}</span>{% endif %}</h3>
+        <h3 class="entry-title"><a href="{{ url_for(post.path) }}"{{ own_text }}>{{ (post.title or post.slug) | e }}</a>{% if only %}<span class="entry-lang">{{ only | e }}</span>{% endif %}{% if sphene_reprint(post) %}<span class="entry-reprint">{{ __('post.reprint') }}</span>{% endif %}</h3>
         {%- set summary = sphene_summary(post) %}
         {%- if summary %}
         <p class="entry-summary"{{ own_text }}>{{ summary | e }}</p>
