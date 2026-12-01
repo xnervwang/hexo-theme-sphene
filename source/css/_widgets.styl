@@ -1,20 +1,16 @@
-// Elements added by sphene.js: back-to-top button, contents button and
-// drawer, reading progress bar and the full-window image view.
+// Elements added by sphene.js: back-to-top button, the contents seal and the
+// card it opens, the contents docked in the margin on wide screens, the
+// reading progress bar and the full-window image view.
+
+// Shared behaviour of the corner buttons: shown once the reader is past the
+// first screen, hidden again while they slide out of the way.
 .back-to-top, .toc-toggle
   position: fixed
-  right: 24px
-  bottom: 24px
   z-index: 50
   display: flex
   align-items: center
   justify-content: center
-  width: 40px
-  height: 40px
   padding: 0
-  border: 1px solid var(--rule)
-  border-radius: 2px
-  background: var(--paper)
-  color: var(--muted)
   cursor: pointer
   opacity: 0
   visibility: hidden
@@ -24,32 +20,99 @@
     opacity: 1
     visibility: visible
     transform: none
+
+// Back-to-top and the seal share a centre line; the seal is the larger of the
+// two and sits above it.
+.back-to-top
+  right: 29px
+  bottom: 24px
+  width: 38px
+  height: 38px
+  border: 1px solid var(--rule)
+  border-radius: 50%
+  background: var(--card)
+  color: var(--muted)
   &:hover
     color: var(--accent)
     border-color: var(--accent)
   +narrow-down()
-    right: 14px
+    right: 16px
     bottom: 14px
     width: 36px
     height: 36px
 
-// The contents button keeps its place over the back-to-top slot whether or
-// not that button is showing, and is drawn over the drawer so that a second
-// press closes it.
+// A wax-seal badge: a ring whose red arc tracks reading progress, the number
+// of the chapter being read in the middle, and a close mark while the card is
+// open. Drawn over the card so a second press closes it.
 .toc-toggle
-  bottom: 74px
+  right: 24px
+  bottom: 72px
   z-index: 85
-  &[aria-expanded="true"]
-    color: var(--accent)
-    border-color: var(--accent)
+  width: 48px
+  height: 48px
+  border: 0
+  border-radius: 50%
+  background: var(--card)
+  color: var(--ink)
+  box-shadow: 3px 3px 0 var(--card-shadow)
   &.is-alone
     bottom: 24px
+  &:hover, &[aria-expanded="true"]
+    color: var(--accent)
+    border: 0
   +narrow-down()
+    right: 12px
     bottom: 60px
+    width: 44px
+    height: 44px
     &.is-alone
       bottom: 14px
 
-// The drawer shows at once when it opens and hides only once it has slid out.
+.toc-seal-ring
+  position: absolute
+  inset: 0
+  width: 100%
+  height: 100%
+  transform: rotate(-90deg)
+  overflow: visible
+
+.toc-seal-track
+  fill: none
+  stroke: var(--ink)
+  stroke-width: 1
+
+.toc-seal-arc
+  fill: none
+  stroke: var(--accent)
+  stroke-width: 2.25
+  stroke-dasharray: 100 100
+  transition: stroke-dashoffset .2s
+
+.toc-seal-num
+  position: relative
+  font-family: var(--font-display)
+  font-size: 19px
+  font-weight: 600
+  line-height: 1
+  letter-spacing: .02em
+  font-variant-numeric: lining-nums tabular-nums
+  padding-top: 1px
+  +narrow-down()
+    font-size: 18px
+
+.toc-seal-x
+  position: relative
+  display: none
+
+.toc-toggle[aria-expanded="true"] .toc-seal-num
+  display: none
+
+.toc-toggle[aria-expanded="true"] .toc-seal-x
+  display: block
+
+// The drawer shows at once when it opens and hides only once the card has
+// slid out. The layer still catches a click outside the card but draws
+// nothing over the text.
 .toc-drawer
   position: fixed
   inset: 0
@@ -63,79 +126,285 @@
 .toc-drawer-backdrop
   position: absolute
   inset: 0
-  background: rgba(31, 27, 24, .16)
-  background: unquote('color-mix(in srgb, var(--ink) 16%, transparent)')
-  opacity: 0
-  transition: opacity .25s
-  .toc-drawer.is-open > &
-    opacity: 1
+  display: block
+  background: transparent
 
+// An index card near the seal, not a full-height panel.
 .toc-drawer-panel
   position: absolute
-  top: 0
-  right: 0
-  bottom: 0
+  top: auto
+  left: auto
+  right: 20px
+  bottom: 132px
   display: flex
   flex-direction: column
-  width: 22rem
-  max-width: calc(100% - 48px)
-  border-left: 1px solid var(--ink)
-  background: var(--paper)
-  box-shadow: -12px 0 40px rgba(31, 27, 24, .14)
-  box-shadow: -12px 0 40px unquote('color-mix(in srgb, var(--ink) 14%, transparent)')
-  transform: translateX(100%)
-  transition: transform .25s ease
+  width: 324px
+  max-width: calc(100vw - 40px)
+  max-height: min(70vh, 660px)
+  border: 1px solid var(--ink)
+  background: var(--card)
+  box-shadow: 4px 4px 0 var(--card-shadow)
+  transform: translateY(10px) scale(.97)
+  transform-origin: 100% 100%
+  opacity: 0
+  transition: transform .2s ease, opacity .2s ease
   .toc-drawer.is-open > &
     transform: none
+    opacity: 1
   +narrow-down()
-    left: 40px
+    left: 12px
+    right: 14px
+    bottom: 116px
     width: auto
     max-width: none
+    max-height: 72vh
+    max-height: 72dvh
 
+// Head: a small label, the chapter count and a close mark, over the red line
+// of an index card.
 .toc-drawer-head
   display: flex
   flex: none
   align-items: center
-  justify-content: space-between
   gap: 12px
-  padding: 14px 20px
-  border-bottom: 1px solid var(--ink)
+  padding: 11px 10px 9px 18px
+  border-bottom: 1px solid var(--accent)
   font-family: var(--font-sans)
 
 .toc-drawer-title
   margin: 0
-  font-size: 11px
+  font-size: 10.5px
   font-weight: 600
   letter-spacing: .18em
+  text-transform: uppercase
   color: var(--muted)
+  &:lang(en)
+    letter-spacing: .14em
+
+.toc-drawer-count
+  margin-left: auto
+  font-family: var(--font-display)
+  font-size: 14px
+  font-weight: 600
+  letter-spacing: .04em
+  font-variant-numeric: lining-nums tabular-nums
+  color: var(--muted)
+  b
+    font-weight: 600
+    color: var(--accent)
 
 .toc-drawer-close
+  display: flex
   flex: none
-  padding: 3px 9px
-  border: 1px solid var(--rule)
-  border-radius: 2px
+  align-items: center
+  justify-content: center
+  width: 28px
+  height: 28px
+  padding: 0
+  border: 0
+  border-radius: 50%
   background: none
-  font-family: var(--font-sans)
-  font-size: 11px
-  letter-spacing: .12em
   color: var(--muted)
   cursor: pointer
   &:hover
     color: var(--accent)
+    background: var(--paper)
 
-// The space under the list keeps its last entries clear of the buttons in
-// the corner.
+// List: chapter numbers in a column of their own, every entry on a ruled line
+// that runs the full width of the card.
 .toc-drawer-nav
   flex: 1
   min-height: 0
-  padding: 14px 20px 132px
+  padding: 4px 18px 14px
   overflow-y: auto
   overscroll-behavior: contain
+  font-family: var(--font-serif)
+  font-size: 14px
+  line-height: 1.5
+  color: var(--ink-soft)
+  scrollbar-width: thin
+  scrollbar-color: var(--rule) transparent
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent)
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent)
+  .toc-link
+    position: relative
+    display: block
+    padding: 6px 0 5px
+    border-bottom: 1px solid var(--rule-soft)
+  > .toc > .toc-item > .toc-link
+    display: grid
+    grid-template-columns: 30px 1fr
+    column-gap: 0
+    align-items: baseline
+    padding: 10px 0 7px
+    border-bottom-color: var(--rule)
+    font-size: 15px
+    font-weight: 600
+    color: var(--ink)
+  > .toc > .toc-item > .toc-link::before
+    content: counter(toc, decimal-leading-zero)
+    width: auto
+    font-family: var(--font-display)
+    font-size: 15px
+    font-weight: 600
+    line-height: 1
+    letter-spacing: .02em
+    font-variant-numeric: lining-nums tabular-nums
+    color: var(--muted)
+  .toc-child
+    padding-left: 0
+    font-size: 14px
+  .toc-child .toc-link
+    padding-left: 30px
+    color: var(--ink-soft)
+  .toc-child .toc-child
+    font-size: 13px
+  .toc-child .toc-child .toc-link
+    padding-left: 44px
+    color: var(--muted)
+  .toc-link:hover
+    color: var(--accent)
+  > .toc > .toc-item > .toc-link.active::before
+    color: var(--accent)
+  .toc-link.active
+    color: var(--ink)
+  .toc-link[aria-current], .toc-child .toc-link[aria-current]
+    color: var(--accent)
+  // The entry being read gets a red pencil tick in the number column.
+  .toc-child .toc-link[aria-current]::after
+    content: ""
+    position: absolute
+    left: 0
+    top: calc(.75em + 6px)
+    width: 16px
+    height: 1px
+    background: var(--accent)
   +narrow-down()
-    padding-bottom: 112px
+    padding-bottom: 16px
+    font-size: 14.5px
+    .toc-link
+      padding: 8px 0 7px
+    > .toc > .toc-item > .toc-link
+      padding: 12px 0 9px
+      font-size: 15.5px
+
+// Direction E, docked contents. Where the margin right of the text is wide
+// enough (the script decides, about 1368px and up with the default 1000px
+// layout), the contents stay in it as side notes once the folded copy above
+// the text is out of view: every chapter, and the sections of the one being
+// read. No button, no hover, nothing over the text. Where the margin is too
+// narrow the seal and card above take over.
+.toc-dock
+  position: fixed
+  top: 18vh
+  left: var(--dock-x, auto)
+  z-index: 40
+  width: var(--dock-width, 200px)
+  max-height: 70vh
+  overflow-y: auto
+  overscroll-behavior: contain
+  scrollbar-width: none
+  font-family: var(--font-serif)
+  opacity: 0
+  visibility: hidden
+  transform: translateY(6px)
+  transition: opacity .25s, visibility .25s, transform .25s
+  &.is-visible
+    opacity: 1
+    visibility: visible
+    transform: none
+
+html:not(.has-toc-dock) .toc-dock
+  display: none
+
+html.has-toc-dock .toc-toggle
+  display: none
+
+.toc-dock-head
+  display: flex
+  align-items: baseline
+  justify-content: space-between
+  margin: 0 0 10px
+  padding-bottom: 7px
+  border-bottom: 1px solid var(--ink)
+  font-family: var(--font-sans)
+  font-size: 10.5px
+  font-weight: 600
+  letter-spacing: .18em
+  line-height: 1.4
+  color: var(--muted)
+  &:lang(en)
+    letter-spacing: .14em
+    text-transform: uppercase
+
+.toc-dock-pct
+  letter-spacing: .08em
+  font-variant-numeric: tabular-nums
+  color: var(--accent)
+
+.toc-dock-list, .toc-dock-sections
+  margin: 0
+  padding: 0
+  list-style: none
+
+.toc-dock-list > li + li
+  margin-top: 2px
+
+.toc-dock a
+  position: relative
+  display: block
+  color: var(--ink-soft)
+  transition: color .15s
+  &:hover
+    color: var(--accent)
+  &[aria-current]
+    color: var(--accent)
+
+.toc-dock-chapter > a
+  display: grid
+  grid-template-columns: 24px 1fr
+  align-items: baseline
+  padding: 5px 0
+  font-size: 14px
+  font-weight: 600
+  line-height: 1.45
+  color: var(--ink)
+
+.toc-dock-num
+  font-family: var(--font-display)
+  font-size: 14px
+  font-weight: 600
+  font-variant-numeric: lining-nums tabular-nums
+  color: var(--muted)
+
+.toc-dock-chapter.is-current > a .toc-dock-num
+  color: var(--accent)
+
+// Sections of the chapter being read hang on a thin rule; hidden otherwise.
+.toc-dock-sections
+  display: none
+  margin: 2px 0 8px 24px
+  border-left: 1px solid var(--rule)
+
+.toc-dock-chapter.is-current > .toc-dock-sections
+  display: block
+
+.toc-dock-sections a
+  padding: 3px 0 3px 11px
+  font-size: 13px
+  line-height: 1.45
+
+.toc-dock-sections a[aria-current]::before
+  content: ""
+  position: absolute
+  left: -1px
+  top: 3px
+  bottom: 3px
+  width: 2px
+  background: var(--accent)
 
 @media (prefers-reduced-motion: reduce)
-  .toc-drawer, .toc-drawer-backdrop, .toc-drawer-panel
+  .toc-drawer, .toc-drawer-panel, .toc-seal-arc, .toc-dock
     transition: none
 
 .reading-progress
@@ -183,5 +452,5 @@ html.zoom-open
     box-shadow: 0 18px 50px unquote('color-mix(in srgb, var(--ink) 22%, transparent)')
 
 @media print
-  .back-to-top, .toc-toggle, .toc-drawer, .reading-progress, .zoom, .code-copy
+  .back-to-top, .toc-toggle, .toc-drawer, .toc-dock, .reading-progress, .zoom, .code-copy
     display: none !important

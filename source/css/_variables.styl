@@ -20,6 +20,11 @@ narrow-down()
   --summary: #665d54
   --rule: #d8cdbb
   --accent: #c0261c
+  // A sheet laid over the page for the contents card and dock, the shadow it
+  // casts, and a rule softer than --rule for the lines inside the card.
+  --card: #fcfaf6
+  --card-shadow: rgba(31, 27, 24, .12)
+  --rule-soft: #e4dcce
   --content-width: 1000px
   // Widest the text of a post grows when the metadata sits under the title:
   // about 36 Chinese characters a line at the 16.5px text size.
@@ -56,6 +61,9 @@ narrow-down()
       --ink-soft: color-mix(in oklab, var(--ink) 76%, var(--paper));
       --summary: color-mix(in oklab, var(--ink) 65%, var(--paper));
       --muted: color-mix(in oklab, var(--ink) 50%, var(--paper));
+      --card: color-mix(in oklab, var(--paper) 35%, #fff);
+      --card-shadow: color-mix(in srgb, var(--ink) 12%, transparent);
+      --rule-soft: color-mix(in oklab, var(--rule) 60%, var(--card));
       --paper-texture: radial-gradient(color-mix(in srgb, var(--ink) 2%, transparent) 1px, transparent 1px);
     }
   }
