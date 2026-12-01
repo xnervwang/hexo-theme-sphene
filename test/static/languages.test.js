@@ -77,7 +77,7 @@ test('links on the site in other languages point to that language; the language 
     for (const href of hrefs) assert.ok(href.startsWith('/' + prefix + '/'), `${prefix}: ${href}`);
     const menu = tags(html.match(/<nav class="site-nav">([\s\S]*?)<\/nav>/)[1], 'a');
     for (const a of menu.filter(a => !a.hreflang && a.href.startsWith('/'))) assert.ok(a.href.startsWith('/' + prefix + '/'), `${prefix} menu: ${a.href}`);
-    const switches = menu.filter(a => a.hreflang);
+    const switches = tags(html.match(/<div class="site-topbar">([\s\S]*?)<\/div>/)[1], 'a').filter(a => a.hreflang);
     assert.equal(switches.length, 2);
     const own = { 'zh-Hans': '/long-guide/', 'zh-Hant': '/zh-tw/long-guide/', en: '/en/long-guide/' };
     for (const a of switches) assert.equal(a.href, own[a.hreflang], `${prefix} switch ${a.hreflang}`);
