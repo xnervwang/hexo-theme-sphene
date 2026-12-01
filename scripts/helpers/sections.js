@@ -99,6 +99,17 @@ hexo.extend.helper.register('sphene_category_label', function(name) {
   return isBlank(value) ? name : String(value);
 });
 
+// The display label for a tag in the page's language, the same way as categories:
+// tags keep their original (Chinese) name, and tag_labels gives a per-language label.
+hexo.extend.helper.register('sphene_tag_label', function(name) {
+  if (isBlank(name)) return name;
+  const entry = (this.theme.tag_labels || {})[String(name).trim()];
+  if (!entry || typeof entry !== 'object') return name;
+  const lang = String(this.page.lang || '');
+  const value = pick(entry[lang], entry[lang.split('-')[0]]);
+  return isBlank(value) ? name : String(value);
+});
+
 hexo.extend.helper.register('sphene_thumbnail_position', function() {
   const position = (this.theme.thumbnail || {}).position;
   return POSITIONS.includes(position) ? position : POSITIONS[0];

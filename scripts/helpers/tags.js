@@ -17,7 +17,7 @@ hexo.extend.helper.register('sphene_tags_page', function() {
     Object.defineProperty(entry, 'attrs', { value: this.sphene_content_attrs(post) });
   });
   const shown = {
-    tags: data.tags.map(tag => Object.assign({}, tag, { name: this.sphene_convert(tag.name) })),
+    tags: data.tags.map(tag => Object.assign({}, tag, { name: this.sphene_convert(this.sphene_tag_label(tag.name)) })),
     posts: data.posts.map(entry => Object.assign({}, entry, { title: this.sphene_convert(entry.title, sources.get(entry)) })),
     links: data.links
   };

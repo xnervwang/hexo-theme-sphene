@@ -54,7 +54,7 @@
     {%- if tags.length %}
     <ul class="post-info-tags" aria-label="{{ __('post.tags') }}">
       {%- for tag in tags %}
-      <li><a href="{{ url_for(tag.path) }}">{{ tag.name | e }}</a></li>
+      <li><a href="{{ url_for(tag.path) }}">{{ sphene_tag_label(tag.name) | e }}</a></li>
       {%- endfor %}
     </ul>
     {%- endif %}
@@ -80,7 +80,7 @@
         <dt>{{ __('post.tags') }}</dt>
         <dd><ul class="meta-tags">
           {%- for tag in tags %}
-          <li><a href="{{ url_for(tag.path) }}">{{ tag.name | e }}</a></li>
+          <li><a href="{{ url_for(tag.path) }}">{{ sphene_tag_label(tag.name) | e }}</a></li>
           {%- endfor %}
         </ul></dd>
       </div>

@@ -12,7 +12,7 @@
       <ul class="tag-index-list">
         {%- for entry in group.entries %}
         <li><details class="tag-index-entry">
-          <summary data-tag="{{ entry.index }}"><span class="tag-index-name">{{ entry.name | e }}</span><span class="tag-index-leader" aria-hidden="true"></span><span class="tag-index-count">{{ entry.count }}</span></summary>
+          <summary data-tag="{{ entry.index }}"><span class="tag-index-name">{{ sphene_tag_label(entry.name) | e }}</span><span class="tag-index-leader" aria-hidden="true"></span><span class="tag-index-count">{{ entry.count }}</span></summary>
           <ul class="tag-index-posts">
             {%- for post in entry.posts %}
             <li><a href="{{ post.url }}"{{ post.attrs }}>{{ post.title | e }}</a></li>
@@ -27,7 +27,7 @@
 {%- else %}
   <ul class="tag-cloud">
     {%- for tag in tags_page.tags %}
-    <li><a href="{{ tags_page.urls[loop.index0] }}">{{ tag.name | e }}<span class="tag-count">{{ tag.length }}</span></a></li>
+    <li><a href="{{ tags_page.urls[loop.index0] }}">{{ sphene_tag_label(tag.name) | e }}<span class="tag-count">{{ tag.length }}</span></a></li>
     {%- endfor %}
   </ul>
   {#- Keeps the list out of sight until sphene-tags.js has drawn the style or given up, so it does not flash before the drawing replaces it. #}
