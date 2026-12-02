@@ -2,6 +2,10 @@
 
 A paper-toned, typography-first theme for [Hexo](https://hexo.io/).
 
+Demo: [xnerv.wang](https://xnerv.wang), the author's blog, also in [English](https://xnerv.wang/en/).
+
+![The home page of the demo site in English](screenshots/home.webp)
+
 - Year-grouped, numbered post index on the home, archive, category and tag pages
 - Sections that group categories, each with list pages, a menu entry, optional thumbnails and its own post settings
 - Page of all tags drawn as a tag graph, a rotating sphere, a word cloud or a book index
@@ -11,6 +15,24 @@ A paper-toned, typography-first theme for [Hexo](https://hexo.io/).
 - Back-to-top button, reading progress bar and click-to-enlarge images, written without libraries
 - Site files for extra `<head>` markup, markup before `</body>` and extra styles, kept out of the theme
 - Simplified Chinese, Traditional Chinese and English interface text, and an optional copy of the whole site in each language, with translated posts, OpenCC conversion, hreflang links and a language switch that remembers the reader's choice
+
+## Screenshots
+
+A post with its table of contents beside the text, marking the section being read:
+
+![A post page with the table of contents in the right margin](screenshots/post.webp)
+
+A section list with thumbnails and the section's categories in the margin:
+
+![The Life section list with thumbnails and a category list](screenshots/section.webp)
+
+The page of all tags drawn as a tag graph:
+
+![The tags page drawn as a graph of tags linked by shared posts](screenshots/tags.webp)
+
+The home page on a phone:
+
+<img src="screenshots/mobile.webp" width="320" alt="The home page on a phone">
 
 ## Requirements
 
